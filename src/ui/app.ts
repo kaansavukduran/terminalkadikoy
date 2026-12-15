@@ -4,6 +4,7 @@ import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
 import type { Lab, LabState } from '../lab/lab';
 import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/profiles';
+import { hostOf } from './distros';
 import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
 import { VFS } from '../shell/vfs';
 import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
@@ -282,13 +283,20 @@ export class App {
     const { top } = this.els;
     const profSel = h('select', { class: 'sel', title: t('terminal'), 'aria-label': t('terminal') }) as HTMLSelectElement;
     const sorted = [...PROFILES].sort((a, b) => a.rank - b.rank);
+    // v1.41: the windows of this computer first; the others in their own group
+    const here = hostOf(this.profile);
+    const HOST: Record<string, string> = { linux: 'Linux', windows: 'Windows', macos: 'macOS', bsd: 'BSD' };
+    const mine = h('optgroup', { label: t('winHere').replace('{os}', HOST[here]) }) as HTMLOptGroupElement;
+    const other = h('optgroup', { label: t('winOther') }) as HTMLOptGroupElement;
     for (const p of sorted) {
       const usable = p.status === 'ready' && p.os === this.os;
-      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : p.os !== this.os ? `${p.name} (${p.os === 'linux' ? 'Linux' : p.os === 'windows' ? 'Windows' : 'macOS'})` : p.name;
+      const host = hostOf(p);
+      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : host !== here ? `${p.name} (${HOST[host]})` : p.name;
       const o = h('option', { value: p.id, disabled: !usable && p.status === 'soon' }, label) as HTMLOptionElement;
       if (p.id === this.profile.id) o.selected = true;
-      profSel.append(o);
+      (host === here ? mine : other).append(o);
     }
+    profSel.append(mine, other);
     profSel.onchange = async () => {
       const p = profileById(profSel.value);
       if (p.os !== this.os) {

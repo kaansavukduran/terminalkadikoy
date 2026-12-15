@@ -26,3 +26,43 @@ describe('onboarding distributions', () => {
     expect(SHELLS_FOR.windows.map((s) => s.id)).toEqual(['pwsh', 'winps', 'cmd', 'wsl', 'gitbash']);
   });
 });
+
+describe('terminal windows for a shell (v1.41)', () => {
+  it('every window exists and opens the chosen shell on the right computer', async () => {
+    const { windowsFor, hostOf } = await import('../src/ui/distros');
+    const { PROFILES } = await import('../src/term/profiles');
+    const want: Record<string, { os: string; host: string; ps?: string }> = {
+      bash: { os: 'linux', host: 'linux' },
+      zsh: { os: 'macos', host: 'macos' },
+      pwsh: { os: 'windows', host: 'windows', ps: '7' },
+      winps: { os: 'windows', host: 'windows', ps: '5' },
+      cmd: { os: 'windows', host: 'windows', ps: 'cmd' },
+    };
+    for (const [shell, w] of Object.entries(want)) {
+      const list = windowsFor(shell);
+      expect(list.length, shell).toBeGreaterThan(0);
+      for (const id of list) {
+        const p = PROFILES.find((x) => x.id === id)!;
+        expect(p, id).toBeTruthy();
+        expect(p.status, id).toBe('ready');
+        expect(p.os, id).toBe(w.os);
+        expect(hostOf(p), id).toBe(w.host);
+        expect(p.unix, id).toBeUndefined();
+        if (w.ps) expect(p.ps, id).toBe(w.ps);
+      }
+    }
+    // shells with their own single window get no question
+    for (const s of ['sh', 'fish', 'nu', 'wsl', 'gitbash', 'arch', 'fedora', 'alpine', 'freebsd', 'tcsh', 'openbsd']) expect(windowsFor(s), s).toEqual([]);
+  });
+  it('the header groups windows by computer', async () => {
+    const { hostOf } = await import('../src/ui/distros');
+    const { PROFILES } = await import('../src/term/profiles');
+    const by = (id: string) => hostOf(PROFILES.find((x) => x.id === id)!);
+    expect(by('wt-wsl')).toBe('windows');
+    expect(by('mintty')).toBe('windows');
+    expect(by('vt-freebsd')).toBe('bsd');
+    expect(by('wscons-openbsd')).toBe('bsd');
+    expect(by('kgx-arch')).toBe('linux');
+    expect(by('iterm2')).toBe('macos');
+  });
+});

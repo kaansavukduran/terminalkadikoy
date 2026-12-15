@@ -196,7 +196,10 @@ export class LessonRunner {
   }
 
   private matches(line: string) {
-    const s = this.step;
+    return this.matchesStep(this.step, line);
+  }
+
+  private matchesStep(s: Step | undefined, line: string) {
     if (s?.kind !== 'type') return false;
     const want = [this.cmd(s.cmd), ...(s.accept ?? []).map((a) => this.cmd(a))].map(norm);
     if (this.vars.os === 'windows') return want.map((w) => w.toLowerCase()).includes(norm(line).toLowerCase());
@@ -207,6 +210,7 @@ export class LessonRunner {
    *  programs (less, nano, man) and long commands (ping) can continue. */
   onStart(line: string) {
     if (this.finished || !this.step || (this.session.sh as any).demo) return;
+    if (longRunning(line)) this.early(line);
     if (this.step.kind === 'type' && !this.stepDone && longRunning(line) && this.matches(line)) {
       this.consumed = line;
       this.success();
@@ -220,8 +224,9 @@ export class LessonRunner {
       if (this.step.kind === 'type') this.runs.push(r);
       return;
     }
+    if ((this.session.sh as any).demo && this.step.kind !== 'demo') return;
+    this.early(r.line);
     const s = this.step;
-    if ((this.session.sh as any).demo && s.kind !== 'demo') return;
     this.runs.push(r);
     if (s.kind === 'type') {
       if (this.matches(r.line)) this.success();
@@ -247,6 +252,15 @@ export class LessonRunner {
       this.stepDone = true;
       this.onChange();
     }
+  }
+
+  /** On an explain step the learner already typed the command of the next step:
+   *  go to that step, so the run counts (before v1.41 the run was lost and the
+   *  next step asked for the same command again). */
+  private early(line: string) {
+    const nxt = this.lesson.steps[this.stepIdx + 1];
+    if (this.step?.kind !== 'explain' || nxt?.kind !== 'type' || !this.matchesStep(nxt, line)) return;
+    this.next();
   }
 
   onKey(k: string) {

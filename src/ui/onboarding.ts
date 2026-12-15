@@ -1,10 +1,10 @@
 import { setLang, t, tx, lang, Lang } from '../i18n';
-import { SHELLS } from '../term/profiles';
+import { SHELLS, profileById } from '../term/profiles';
 import { detectOs, Settings } from './store';
 import type { OsId } from '../shell/setup';
 import { h } from './dom';
 import { testFor, levelOf, type TestFamily } from './leveltest';
-import { FAMILIES, SHELLS_FOR, distroById, distroOfShell } from './distros';
+import { FAMILIES, SHELLS_FOR, distroById, distroOfShell, windowsFor } from './distros';
 
 /** text with `code` parts */
 const inl = (s: string) => s.split('`').map((x, i) => (i % 2 ? h('code', {}, x) : x));
@@ -25,6 +25,12 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
     // WSL and Git Bash: the computer is Windows
     if (winBash) computer = 'windows';
     let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : prev?.profile && ['conhost', 'wt-cmd'].includes(prev.profile) ? 'cmd' : prev?.profile === 'gnome-sh' ? 'sh' : prev?.profile === 'gnome-fish' ? 'fish' : prev?.profile === 'gnome-nu' ? 'nu' : winBash ? winBash : distro ? distro : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
+    // the terminal window: kept when it fits the shell, else the first window of the shell
+    let win: string | null = prev?.profile ?? null;
+    const curWin = () => {
+      const l = windowsFor(shell);
+      return win && l.includes(win) ? win : l[0];
+    };
     /** the Linux distribution card: the lesson path follows it */
     let distroId = distroOfShell(shell);
     let level: 0 | 1 | 2 = prev?.level ?? 0;
@@ -137,6 +143,13 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           h('h2', {}, t(computer === 'linux' ? 'ob3TitleLinux' : 'ob3Title')),
           h('p', { class: 'ob-note' }, t('ob3Note')),
           ...parts,
+          ...(windowsFor(shell).length > 1
+            ? [
+                h('h3', { class: 'ob-h3' }, t('obWindow')),
+                h('p', { class: 'ob-note' }, t('obWindowNote')),
+                h('div', { class: 'ob-grid three' }, ...windowsFor(shell).map((id) => card(profileById(id).name, null, curWin() === id, () => ((win = id), render())))),
+              ]
+            : []),
           nav(true, () => ((step = 3), render())),
         ];
       } else if (step === 3 && test && test.i < 6) {
@@ -204,6 +217,10 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           }
           if (shell === 'arch' || shell === 'fedora' || shell === 'freebsd' || shell === 'tcsh' || shell === 'openbsd' || shell === 'alpine') {
             resolve({ lang: lang(), os: 'linux', level, user, profile: ({ arch: 'kgx-arch', fedora: 'ptyxis-fedora', freebsd: 'vt-freebsd', tcsh: 'vt-tcsh', openbsd: 'wscons-openbsd', alpine: 'gnome-alpine' } as Record<string, string>)[shell] });
+            return;
+          }
+          if (windowsFor(shell).length > 1) {
+            resolve({ lang: lang(), os: path, level, user, profile: curWin() });
             return;
           }
           resolve({ lang: lang(), os: path, level, user, profile: path === 'windows' ? (shell === 'winps' ? 'winps' : shell === 'cmd' ? 'wt-cmd' : 'wt') : shell === 'sh' ? 'gnome-sh' : shell === 'fish' ? 'gnome-fish' : shell === 'nu' ? 'gnome-nu' : undefined });

@@ -123,8 +123,11 @@ export const CURRICULUM: Module[] = [
           ),
           ty('hostname', '`hostname` bilgisayarın adını yazar. İstemdeki adla karşılaştır.', '`hostname` prints the computer name. Compare it with the name in the prompt.'),
           quiz('İstemdeki `~` işareti ne demek?', 'What does `~` in the prompt mean?', [['Ev klasörü', 'The home folder'], ['Bir hata oldu', 'An error happened'], ['Bilgisayarın adı', 'The computer name']], 0, '`~` her zaman senin ev klasörün demek: `{home}`', '`~` always means your home folder: `{home}`'),
-          ex('Bir komut çalışırken istem görünmez. Komut bitince istem geri gelir.\n\nSonraki adımda `sleep 3` komutu 3 saniye bekler. İstemin ne zaman geri geldiğine bak.', 'While a command runs, the prompt is not shown. When the command ends, the prompt comes back.\n\nIn the next step `sleep 3` waits 3 seconds. Watch when the prompt comes back.'),
-          ty('sleep 3', 'Yaz ve Enter tuşuna bas. 3 saniye bekle.', 'Type it, press Enter and wait 3 seconds.'),
+          ex(
+            'İstem bir şey daha gösterir: terminal yeni bir komuta hazır mı?\n\n`sleep` (uyu) komutu yalnız bekler. Ekrana bir şey yazmaz ve hiçbir şeyi değiştirmez. `sleep 3` 3 saniye bekler.\n\nSonraki adımda `sleep 3` yazınca şunlar olur:\n\n1. 3 saniye boyunca çıktı yoktur ve istem görünmez. Komut hâlâ çalışıyor demektir.\n2. 3 saniye sonra komut biter. İstem yeni satırda geri gelir.\n3. Terminal şimdi yeni bir komuta hazırdır.\n\nUzun süren her komutta durum aynıdır: istem gelmediyse komut bitmemiştir.',
+            'The prompt shows one more thing: is the terminal ready for a new command?\n\nThe `sleep` command only waits. It prints nothing and changes nothing. `sleep 3` waits 3 seconds.\n\nIn the next step, when you type `sleep 3`, this happens:\n\n1. For 3 seconds there is no output and no prompt. This means the command still runs.\n2. After 3 seconds the command ends. The prompt comes back on a new line.\n3. Now the terminal is ready for a new command.\n\nThis is the same for every long command: if the prompt has not come back, the command has not ended.',
+          ),
+          ty('sleep 3', '`sleep 3` yaz ve Enter tuşuna bas. 3 saniye çıktı olmaz ve istem görünmez. Bu normaldir. İstem geri gelince adım tamamlanır.', 'Type `sleep 3` and press Enter. For 3 seconds there is no output and no prompt. This is normal. When the prompt comes back, the step is complete.'),
         ],
       },
       {

@@ -95,3 +95,29 @@ export const SHELLS_FOR: Record<'linux' | 'macos' | 'windows' | 'bsd', ShellChoi
     { id: 'openbsd', name: 'OpenBSD (ksh, doas)', desc: t('OpenBSD\'nin kabuğu ksh. Yönetici işleri için `sudo` yerine `doas`.', 'The OpenBSD shell is ksh. For administrator work, `doas` instead of `sudo`.') },
   ],
 };
+
+/** the terminal windows (profile ids) for a chosen shell, the default first.
+ *  A shell with one window gets no window question in the onboarding. */
+export function windowsFor(shell: string): string[] {
+  switch (shell) {
+    case 'bash':
+      return ['gnome', 'ptyxis', 'konsole', 'alacritty', 'kitty', 'wezterm', 'xterm', 'vscode'];
+    case 'zsh':
+      return ['mac-light', 'mac-dark', 'iterm2', 'ghostty', 'vscode-mac'];
+    case 'pwsh':
+      return ['wt'];
+    case 'winps':
+      return ['winps', 'wt-winps'];
+    case 'cmd':
+      return ['wt-cmd', 'conhost'];
+    default:
+      return [];
+  }
+}
+
+/** the computer that a terminal window runs on (the header groups the windows by it) */
+export function hostOf(p: { os: string; hostOs?: string; unix?: string }): 'linux' | 'macos' | 'windows' | 'bsd' {
+  if (p.hostOs) return p.hostOs as 'windows';
+  if (p.unix === 'freebsd' || p.unix === 'tcsh' || p.unix === 'openbsd') return 'bsd';
+  return p.os as 'linux' | 'macos' | 'windows';
+}
