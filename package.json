@@ -1,6 +1,6 @@
 {
   "name": "terminal-kadikoy",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "description": "Terminal Kadıköy: learn the terminal in a real-looking, interactive simulator",
   "scripts": {
     "test": "vitest run",

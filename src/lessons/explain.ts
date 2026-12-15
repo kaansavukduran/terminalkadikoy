@@ -82,6 +82,7 @@ export const DICT: Record<string, CmdInfo> = {
   tee: { d: t('girdiyi hem ekrana hem dosyaya yazar', 'writes the input to the screen and to a file'), o: { '-a': t('dosyanın sonuna ekler', 'adds to the end of the file') } },
   xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command') },
   crontab: { d: t('zamanlanmış görev tablosunu gösterir (-l), düzenler (-e) veya bir dosyadan kurar', 'shows (-l), edits (-e) or installs from a file the table of scheduled jobs') },
+  jq: { d: t('JSON verisinden alan seçer, süzer ve biçimler', 'selects, filters and formats fields of JSON data'), o: { '-r': t('metinleri tırnaksız yazar', 'prints strings without quotes'), '-c': t('her sonucu tek satırda yazar', 'prints each result on one line'), '-n': t('girdi okumaz; null ile başlar', 'reads no input; starts with null'), '-s': t('tüm girdiyi tek bir diziye toplar', 'collects all input into one array'), '-e': t('son sonuca göre çıkış kodu verir', 'sets the exit status from the last result') } },
   exit: { d: t('kabuktan çıkar', 'leaves the shell') },
   source: { d: t('bir betiği bu kabukta çalıştırır', 'runs a script in this shell') },
   tmux: { d: t('terminal çoklayıcı: oturum, pencere ve bölme açar', 'terminal multiplexer: opens sessions, windows and panes') },

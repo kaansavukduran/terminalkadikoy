@@ -17,7 +17,7 @@ export class ShellSyntaxError extends Error {
 /** l: 0-based line where the token starts */
 export type Tok = ({ t: 'w'; v: string } | { t: 'op'; v: string; fd?: number } | { t: 'nl' }) & { l?: number };
 
-const OPS = ['&&', '||', '>>', '&>', '>&', ';;', '|', '&', ';', '<', '>', '(', ')'];
+const OPS = ['&&', '||', '<<<', '>>', '&>', '>&', ';;', '|', '&', ';', '<', '>', '(', ')'];
 
 export function lex(src: string): Tok[] {
   const raw: Tok[] = [];
@@ -160,7 +160,7 @@ function skipParen(src: string, i: number): number {
 // ---------------- AST ----------------
 export interface Redir {
   fd: number;
-  op: '>' | '>>' | '<' | '>&' | '&>';
+  op: '>' | '>>' | '<' | '>&' | '&>' | '<<<';
   target: string;
 }
 export type Node =
@@ -229,7 +229,7 @@ function parseToks(toks: Tok[]): Node {
         bg = true;
         p++;
       } else if (isOp(';')) p++;
-      else if (peek() && peek().t === 'op' && !(isOp(')') && terms.includes(')')) && !['>', '>>', '<', '>&', '&>', ';;'].includes((peek() as any).v)) throw new ShellSyntaxError(tokText(peek()));
+      else if (peek() && peek().t === 'op' && !(isOp(')') && terms.includes(')')) && !['>', '>>', '<', '<<<', '>&', '&>', ';;'].includes((peek() as any).v)) throw new ShellSyntaxError(tokText(peek()));
       items.push({ node, bg });
     }
     if (terms.length && !peek()) throw new IncompleteInput(terms[terms.length - 1]);
@@ -271,13 +271,13 @@ function parseToks(toks: Tok[]): Node {
     const redirs: Redir[] = [];
     for (;;) {
       const t = peek();
-      if (!(t && t.t === 'op' && ['>', '>>', '<', '>&', '&>'].includes(t.v))) break;
+      if (!(t && t.t === 'op' && ['>', '>>', '<', '<<<', '>&', '&>'].includes(t.v))) break;
       p++;
       const tgt = peek();
       if (!tgt) throw new ShellSyntaxError('newline');
       if (tgt.t !== 'w') throw new ShellSyntaxError(tokText(tgt));
       p++;
-      redirs.push({ fd: t.fd ?? (t.v === '<' ? 0 : 1), op: t.v as Redir['op'], target: tgt.v });
+      redirs.push({ fd: t.fd ?? (t.v === '<' || t.v === '<<<' ? 0 : 1), op: t.v as Redir['op'], target: tgt.v });
     }
     return redirs.length ? { t: 'redir', body: n, redirs } : n;
   }
@@ -429,13 +429,13 @@ function parseToks(toks: Tok[]): Node {
         p++;
         continue;
       }
-      if (t.t === 'op' && ['>', '>>', '<', '>&', '&>'].includes(t.v)) {
+      if (t.t === 'op' && ['>', '>>', '<', '<<<', '>&', '&>'].includes(t.v)) {
         p++;
         const tgt = peek();
         if (!tgt) throw new ShellSyntaxError('newline');
         if (tgt.t !== 'w') throw new ShellSyntaxError(tokText(tgt));
         p++;
-        const fd = t.fd ?? (t.v === '<' ? 0 : 1);
+        const fd = t.fd ?? (t.v === '<' || t.v === '<<<' ? 0 : 1);
         redirs.push({ fd, op: t.v as Redir['op'], target: tgt.v });
         continue;
       }

@@ -489,26 +489,123 @@ def('chmod', (ctx) => {
   return code;
 });
 
+// users and groups from /etc/passwd and /etc/group (macOS has no such files in the simulator)
+const MAC_USERS = ['root', 'daemon', 'nobody', '_www'];
+const MAC_GROUPS = ['wheel', 'daemon', 'staff', 'admin', 'everyone', 'nobody', '_www'];
+function dbNames(ctx: Ctx, file: string): Map<string, { id: string; gid: string; members: string[] }> {
+  const m = new Map<string, { id: string; gid: string; members: string[] }>();
+  let text = '';
+  try {
+    text = ctx.sh.fs.readFile(file);
+  } catch {
+    const mac = file.endsWith('passwd') ? [...MAC_USERS, ctx.sh.opt.user] : MAC_GROUPS;
+    for (const n of mac) m.set(n, { id: n, gid: n === ctx.sh.opt.user ? 'staff' : n, members: [] });
+    if (file.endsWith('group')) m.get('staff')!.members.push(ctx.sh.opt.user);
+    return m;
+  }
+  for (const line of text.split('\n')) {
+    const f = line.split(':');
+    if (f.length < 3 || line.startsWith('#')) continue;
+    m.set(f[0], { id: f[2], gid: f[3] ?? '', members: (f[3] && file.endsWith('group') ? f[3] : '').split(',').filter(Boolean) });
+  }
+  return m;
+}
+
 def('chown', (ctx) => {
   const { sh } = ctx;
-  const args = ctx.args.filter((a) => !a.startsWith('-'));
-  if (args.length < 2) return missingOperand(ctx);
-  const [spec, ...files] = args;
-  const [owner, group] = spec.split(':');
-  for (const f of files) {
-    const n = sh.fs.lookup(sh.abs(f));
-    if (!n) {
-      ctx.err(gnu(ctx) ? `chown: cannot access ${q(f)}: No such file or directory\n` : `chown: ${f}: No such file or directory\n`);
-      return 1;
+  const g = gnu(ctx);
+  let rec = false, verbose = false, changes = false, quiet = false;
+  const ops: string[] = [];
+  let done = false;
+  for (const a of ctx.args) {
+    if (done || !a.startsWith('-') || a === '-') {
+      ops.push(a);
+      continue;
     }
-    if (!sh.fs.asRoot) {
-      ctx.err(gnu(ctx) ? `chown: changing ownership of ${q(f)}: Operation not permitted\n` : `chown: ${f}: Operation not permitted\n`);
-      return 1;
+    if (a === '--') {
+      done = true;
+      continue;
     }
-    if (owner) n.owner = owner;
-    if (group) n.group = group;
+    const long: Record<string, () => void> = { '--recursive': () => (rec = true), '--verbose': () => (verbose = true), '--changes': () => (changes = true), '--silent': () => (quiet = true), '--quiet': () => (quiet = true), '--no-dereference': () => {}, '--dereference': () => {} };
+    if (a.startsWith('--') && g) {
+      if (!long[a]) {
+        ctx.err(`chown: unrecognized option '${a}'\nTry 'chown --help' for more information.\n`);
+        return 1;
+      }
+      long[a]();
+      continue;
+    }
+    for (const c of a.slice(1)) {
+      if (c === 'R') rec = true;
+      else if (c === 'v') verbose = true;
+      else if (c === 'c' && g) changes = true;
+      else if (c === 'f') quiet = true;
+      else if ('hHLP'.includes(c) || (!g && 'nx'.includes(c))) continue;
+      else {
+        if (g) ctx.err(`chown: invalid option -- '${c}'\nTry 'chown --help' for more information.\n`);
+        else ctx.err(`chown: illegal option -- ${c}\nusage: chown [-fhnvx] [-R [-H | -L | -P]] owner[:group] file ...\n       chown [-fhnvx] [-R [-H | -L | -P]] :group file ...\n`);
+        return 1;
+      }
+    }
   }
-  return 0;
+  if (ops.length < 2) {
+    if (!g) {
+      ctx.err('usage: chown [-fhnvx] [-R [-H | -L | -P]] owner[:group] file ...\n       chown [-fhnvx] [-R [-H | -L | -P]] :group file ...\n');
+      return 1;
+    }
+    ctx.err(ops.length ? `chown: missing operand after ${q(ops[0])}\nTry 'chown --help' for more information.\n` : "chown: missing operand\nTry 'chown --help' for more information.\n");
+    return 1;
+  }
+  const [spec, ...files] = ops;
+  const colon = spec.indexOf(':');
+  const owner = colon < 0 ? spec : spec.slice(0, colon);
+  let group = colon < 0 ? '' : spec.slice(colon + 1);
+  const users = dbNames(ctx, '/etc/passwd');
+  const groups = dbNames(ctx, '/etc/group');
+  if (owner && !users.has(owner)) {
+    ctx.err(g ? `chown: invalid user: ${q(spec)}\n` : `chown: ${owner}: illegal user name\n`);
+    return 1;
+  }
+  // "user:" means the login group of the user
+  if (colon >= 0 && !group && owner) {
+    const gid = users.get(owner)!.gid;
+    group = [...groups].find(([, v]) => v.id === gid)?.[0] ?? owner;
+  }
+  if (group && !groups.has(group)) {
+    ctx.err(g ? `chown: invalid group: ${q(spec)}\n` : `chown: ${group}: illegal group name\n`);
+    return 1;
+  }
+  const me = sh.opt.user;
+  const myGroups = new Set([...groups].filter(([n, v]) => n === me || v.members.includes(me)).map(([n]) => n));
+  const show = (u: string, gr: string) => (colon < 0 ? u : owner ? `${u}:${gr}` : `:${gr}`);
+  let code = 0;
+  const one = (path: string, shown: string) => {
+    const n = sh.fs.lookup(sh.abs(path));
+    if (!n) {
+      if (!quiet) ctx.err(g ? `chown: cannot access ${q(shown)}: No such file or directory\n` : `chown: ${shown}: No such file or directory\n`);
+      code = 1;
+      return;
+    }
+    if (rec && n.type === 'dir') for (const k of [...n.children!.keys()].sort(cmpBytes)) one(join(path, k), join(shown, k));
+    const newOwner = owner || n.owner;
+    const newGroup = group || n.group;
+    // Linux: only the owner may change the group (to one of the owner's groups); only root may change the owner
+    const allowed = sh.fs.asRoot || (n.owner === me && newOwner === n.owner && (newGroup === n.group || myGroups.has(newGroup)));
+    if (!allowed) {
+      if (!quiet) ctx.err(g ? `chown: changing ${owner ? 'ownership' : 'group'} of ${q(shown)}: Operation not permitted\n` : `chown: ${shown}: Operation not permitted\n`);
+      code = 1;
+      return;
+    }
+    const changed = newOwner !== n.owner || newGroup !== n.group;
+    if (g && (verbose || (changes && changed))) {
+      if (changed) ctx.out(`changed ownership of ${q(shown)} from ${owner ? show(n.owner, n.group) : `${n.owner}:${n.group}`} to ${show(newOwner, newGroup)}\n`);
+      else ctx.out(`ownership of ${q(shown)} retained as ${show(newOwner, newGroup)}\n`);
+    } else if (!g && verbose) ctx.out(shown + '\n');
+    n.owner = newOwner;
+    n.group = newGroup;
+  };
+  for (const f of files) one(f, f);
+  return code;
 });
 
 // ---------------------------------------------------------------- tree (installed via package manager)

@@ -819,6 +819,13 @@ export class Shell {
         else if (target === '2' && r.fd === 1) rio.out = rio.err;
         continue;
       }
+      if (r.op === '<<<') {
+        // here-string: the word and a newline become stdin
+        rio.stdin = target + '\n';
+        rio.cursor = { pos: 0 };
+        rio.inTTY = false;
+        continue;
+      }
       const path = this.abs(target);
       if (r.op === '<') {
         try {

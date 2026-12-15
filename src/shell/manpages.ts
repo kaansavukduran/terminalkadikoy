@@ -474,6 +474,11 @@ export const MANPAGES: Record<string, ManPage> = {
     synopsis: ['crontab [ -u user ] file', 'crontab [ -u user ] [ -i ] { -e | -l | -r }'],
     body: ['crontab installs, shows or removes the table of jobs that cron runs at set times. Each line has five time fields (minute, hour, day of month, month, day of week) and a command. -l shows the table, -e edits it, -r removes it. In Terminal Kadıköy the table is kept, but no job runs: there is no cron daemon.'],
   },
+  jq: {
+    desc: 'Command-line JSON processor',
+    synopsis: ['jq [options...] filter [files...]'],
+    body: ['jq reads JSON text, applies the filter to each value and prints the results. . prints the input. .name selects a field. .[] gives each item of an array. | sends the results of one filter into the next. select(cond) keeps only the values where cond is true. -r prints strings without quotes. -c prints each result on one line. -n starts with null and reads no input. On Ubuntu, install it with: sudo apt install jq. macOS 15 and later has /usr/bin/jq.'],
+  },
   seq: {
     desc: 'print a sequence of numbers',
     synopsis: ['seq [FIRST [INCREMENT]] LAST'],

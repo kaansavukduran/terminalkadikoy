@@ -165,6 +165,10 @@ const CASES: string[] = [
   'printf "x y z\\nlast" | while read a b; do echo "$a/$b"; done',
   'printf "1\\n2\\n3\\n" | while read n; do echo $((n * 2)); done | tail -1',
   'while read name score city; do echo "$name $city"; done < data.csv',
+  'cat <<< "merhaba dünya"',
+  'x=elma; wc -c <<< $x',
+  'read a b <<< "bir iki üç"; echo "$b"',
+  'tr a-z A-Z <<< hello | rev',
   'read first < lines.txt; echo $first',
   // v1.40: xargs options (the forms that real users type)
   'echo a b c | xargs -n1 echo',

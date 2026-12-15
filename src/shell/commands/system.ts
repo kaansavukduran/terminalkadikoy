@@ -540,6 +540,19 @@ export const PACKAGES: Record<string, { apt: string; brew: string; size: string;
   cowsay: { apt: '3.03+dfsg2-8', brew: '3.8.4', size: '18.6 kB', arch: '3.8.4-1', fedora: '3.8.4-3.fc45', kib: 41.2, desc: { arch: 'Configurable talking cow (and a few other creatures)', fedora: 'Configurable speaking/thinking cow' } },
 };
 
+/** Ubuntu packages with libraries (only apt knows them; output taken from real apt on Ubuntu 24.04) */
+export const APT_EXTRA: Record<string, { debs: { name: string; arch: boolean; ver: string; repo: string; size: string }[]; need: string; after: string }> = {
+  jq: {
+    debs: [
+      { name: 'libonig5', arch: true, ver: '6.9.9-1build1', repo: 'noble/main', size: '172 kB' },
+      { name: 'libjq1', arch: true, ver: '1.7.1-3ubuntu0.24.04.3', repo: 'noble-updates/main', size: '143 kB' },
+      { name: 'jq', arch: false, ver: '1.7.1-3ubuntu0.24.04.3', repo: 'noble-updates/main', size: '65.8 kB' },
+    ],
+    need: '381 kB',
+    after: '1132 kB',
+  },
+};
+
 export function install(ctx: Ctx, pkg: string, dir: string) {
   const fs = ctx.sh.fs;
   const wasRoot = fs.asRoot;
@@ -588,6 +601,48 @@ const apt = async (ctx: Ctx) => {
       const p = PACKAGES[pkg];
       await slow('Reading package lists... Done\n', 250);
       await slow('Building dependency tree... Done\nReading state information... Done\n', 250);
+      const x = APT_EXTRA[pkg];
+      if (x) {
+        const have = !!sh.fs.lookup(`/usr/bin/${pkg}`);
+        const ver = x.debs[x.debs.length - 1].ver;
+        const libs = x.debs.filter((d) => d.name !== pkg).map((d) => d.name).sort();
+        if (sub === 'install') {
+          if (have) {
+            ctx.out(`${pkg} is already the newest version (${ver}).\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n`);
+            continue;
+          }
+          ctx.out(`The following additional packages will be installed:\n  ${libs.join(' ')}\nThe following NEW packages will be installed:\n  ${[pkg, ...libs].join(' ')}\n0 upgraded, ${x.debs.length} newly installed, 0 to remove and 0 not upgraded.\nNeed to get ${x.need} of archives.\nAfter this operation, ${x.after} of additional disk space will be used.\n`);
+          const ok = await sh.host.readLine('Do you want to continue? [Y/n] ');
+          if (ok === null || (ok.trim() && !/^y/i.test(ok.trim()))) {
+            ctx.out('Abort.\n');
+            return 1;
+          }
+          for (let i = 0; i < x.debs.length; i++) {
+            const d = x.debs[i];
+            await slow(`Get:${i + 1} http://archive.ubuntu.com/ubuntu ${d.repo} amd64 ${d.name} amd64 ${d.ver} [${d.size}]\n`, 300);
+          }
+          await slow(`Fetched ${x.need} in 1s (${x.need.replace(/ kB/, '')} kB/s)\n`, 200);
+          let first = true;
+          for (const d of x.debs) {
+            const full = d.arch ? `${d.name}:amd64` : d.name;
+            await slow(`Selecting previously unselected package ${full}.\n${first ? '(Reading database ... 203456 files and directories currently installed.)\n' : ''}Preparing to unpack .../${d.name}_${d.ver}_amd64.deb ...\nUnpacking ${full} (${d.ver}) ...\n`, 200);
+            first = false;
+          }
+          for (const d of x.debs) await slow(`Setting up ${d.arch ? `${d.name}:amd64` : d.name} (${d.ver}) ...\n`, 150);
+          await slow('Processing triggers for man-db (2.12.0-4build2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.13) ...\n', 200);
+          install(ctx, pkg, '/usr/bin');
+        } else {
+          if (!have) {
+            ctx.out(`Package '${pkg}' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n`);
+            continue;
+          }
+          ctx.out(`The following packages were automatically installed and are no longer required:\n  ${libs.join(' ')}\nUse 'sudo apt autoremove' to remove them.\nThe following packages will be REMOVED:\n  ${pkg}\n0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.\n`);
+          await slow(`(Reading database ... 203483 files and directories currently installed.)\nRemoving ${pkg} (${ver}) ...\nProcessing triggers for man-db (2.12.0-4build2) ...\n`, 400);
+          sh.fs.asRoot = true;
+          sh.fs.remove(`/usr/bin/${pkg}`);
+        }
+        continue;
+      }
       if (!p) {
         ctx.err(`E: Unable to locate package ${pkg}\n`);
         return 100;
