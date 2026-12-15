@@ -58,9 +58,9 @@ it('every listed command has a description in both languages', () => {
 });
 
 it('names match by case only on Windows', () => {
-  expect(unsimulated('windows', 'get-service')).toBe('Get-Service');
+  expect(unsimulated('windows', 'get-netipaddress')).toBe('Get-NetIPAddress');
   expect(unsimulated('windows', 'ROBOCOPY.EXE')).toBe('robocopy');
-  expect(unsimulated('cmd', 'Get-Service')).toBeNull();
+  expect(unsimulated('cmd', 'Get-NetIPAddress')).toBeNull();
   expect(unsimulated('ubuntu', 'Systemctl')).toBeNull();
   expect(unsimulated('ubuntu', 'defaults')).toBeNull();
   expect(unsimulated('macos', 'defaults')).toBe('defaults');

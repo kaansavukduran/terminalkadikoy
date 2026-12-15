@@ -11,7 +11,7 @@ export type Family = 'posix' | 'pwsh' | 'cmd';
 
 export interface ErrHelp {
   /** what the error is (a short id, for tests and styling) */
-  id: 'unsim' | 'notfound' | 'nofile' | 'perm' | 'exists' | 'isdir' | 'notdir' | 'notempty' | 'usage' | 'syntax';
+  id: 'unsim' | 'jq' | 'service' | 'notfound' | 'nofile' | 'perm' | 'exists' | 'isdir' | 'notdir' | 'notempty' | 'usage' | 'syntax';
   text: T;
   /** for an unknown command: the nearest known command name */
   suggest?: string;
@@ -127,6 +127,38 @@ export function explainError(rec: ExecRecord, sh: unknown): ErrHelp | null {
   const fam = familyOf(sh);
   const L = look[fam];
   const win = fam !== 'posix';
+
+  // robocopy exit codes below 8 are not errors (1: files copied, 2: extra files, 3: both)
+  if (/ROBOCOPY {5}:: {5}Robust File Copy/.test(raw) && rec.code < 8) return null;
+  if (/ERROR : (Invalid Parameter|No Destination Directory Specified)/.test(raw))
+    return {
+      id: 'usage',
+      text: {
+        tr: 'robocopy önce kaynak klasörü, sonra hedef klasörü ister: `robocopy Belgeler Yedek /E`. Seçenekler bölü işaretiyle başlar (`/E`, `/MIR`, `/L`). Tüm seçenekler için `robocopy /?` yaz.',
+        en: 'robocopy needs the source folder first, then the destination folder: `robocopy Documents Backup /E`. Options start with a slash (`/E`, `/MIR`, `/L`). Type `robocopy /?` for all options.',
+      },
+    };
+
+  // services (Get-Service, Start-Service, Stop-Service)
+  const svc = (tr: string, en: string): ErrHelp => ({ id: 'service', text: { tr, en } });
+  if (/Cannot find any service with (service|display) name/.test(raw))
+    return svc('Bu adda bir servis yok. Servis adı ile görünen ad farklıdır (`Spooler` ve `Print Spooler`). Adı bulmak için `Get-Service *bir_parça*` veya `Get-Service -DisplayName *bir_parça*` yaz.', 'There is no service with this name. The service name and the display name are different (`Spooler` and `Print Spooler`). To find the name, type `Get-Service *part*` or `Get-Service -DisplayName *part*`.');
+  if (/because it has dependent services/.test(raw))
+    return svc('Başka servisler bu servise bağlı. Onları görmek için `Get-Service ad -DependentServices` yaz. `-Force` onları da durdurur; bunu yalnız ne yaptığını biliyorsan kullan.', 'Other services need this service. To see them, type `Get-Service name -DependentServices`. `-Force` stops them too; use it only when you know what it does.');
+  if (/cannot be (started|stopped|configured) due to the following error/.test(raw))
+    return svc('Bir servisi başlatmak, durdurmak veya ayarlamak yönetici yetkisi ister. Gerçek Windows\'ta PowerShell\'i "Yönetici olarak çalıştır" ile aç. Ne olacağını görmek için komutun sonuna `-WhatIf` ekle; bu hiçbir şeyi değiştirmez.', 'Starting, stopping or changing a service needs administrator rights. On real Windows, open PowerShell with "Run as administrator". To see what would happen, add `-WhatIf` to the command; it changes nothing.');
+
+  // jq reports its own errors; they are not shell errors
+  if (/^jq: (error|parse error)/m.test(raw)) {
+    const jq = (tr: string, en: string): ErrHelp => ({ id: 'jq', text: { tr, en } });
+    if (/is not defined/.test(raw)) return jq('jq bu adda bir işlev bilmiyor. Bir alanı seçmek için adın başına nokta koy: `.ad`, `jq foo` değil `jq .foo`.', 'jq knows no function with this name. To select a field, put a dot before the name: `.name`, `jq .foo`, not `jq foo`.');
+    if (/compile error/.test(raw)) return jq('jq filtreyi okuyamadı. Filtreyi tek tırnak içine al (`jq \'.[] | .ad\' dosya.json`) ve parantezleri, köşeli parantezleri kontrol et.', 'jq could not read the filter. Put the filter in single quotes (`jq \'.[] | .name\' file.json`) and check the brackets.');
+    if (/Cannot index array with/.test(raw)) return jq('Girdi bir dizi (`[...]`). Alanı seçmeden önce öğelere geç: `.[] | .ad` veya `.[0].ad`.', 'The input is an array (`[...]`). Go to its items before you select a field: `.[] | .name` or `.[0].name`.');
+    if (/Cannot index (string|number|boolean) with/.test(raw)) return jq('Bu değer bir nesne değil, bu yüzden alanı yok. `jq .` ile girdinin yapısına bak.', 'This value is not an object, so it has no fields. Look at the structure of the input with `jq .`.');
+    if (/Cannot iterate over/.test(raw)) return jq('`.[]` yalnız dizi ve nesnelerde çalışır. Bu değer tek bir değer. `jq .` ile girdinin yapısına bak.', '`.[]` works only on arrays and objects. This value is a single value. Look at the structure of the input with `jq .`.');
+    if (/parse error|Could not open/.test(raw)) return jq('Girdi geçerli JSON değil veya dosya yok. Dosya adını ve JSON metnini kontrol et (tırnaklar, virgüller, kapanan parantezler).', 'The input is not valid JSON, or the file does not exist. Check the file name and the JSON text (quotes, commas, closing brackets).');
+    return jq('jq filtreyi bu girdiye uygulayamadı. `jq .` ile girdinin yapısına bak, sonra filtreyi adım adım kur.', 'jq could not apply the filter to this input. Look at the structure of the input with `jq .`, then build the filter step by step.');
+  }
 
   // a real command that this simulator does not run (the engines print UNSIM_MARK)
   const um = raw.match(new RegExp(`([^\\s:'\`]+): ${UNSIM_MARK}`));

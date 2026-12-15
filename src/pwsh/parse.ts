@@ -617,16 +617,24 @@ class Parser {
       const e = this.unary();
       return op === '-' ? { t: 'un', op: 'neg', e } : e;
     }
-    if (this.ch() === '[' && /^\[[\w.\[\]]+\]\s*[^:\s.]/.test(this.s.slice(this.i)) && !/^\[[\w.]+\]::/.test(this.s.slice(this.i))) {
-      const m = /^\[([\w.\[\]]+?)\]/.exec(this.s.slice(this.i))!;
-      this.i += m[0].length;
-      return { t: 'cast', type: m[1], e: this.unary() };
-    }
     return this.comma();
   }
 
+  /** [type]value: a cast binds tighter than the comma, so `[int]'1','2'` casts only the first item */
+  castItem(): Expr {
+    if (this.ch() === '[' && /^\[[\w.\[\]]+\]\s*[^:\s.]/.test(this.s.slice(this.i)) && !/^\[[\w.]+\]::/.test(this.s.slice(this.i))) {
+      const m = /^\[([\w.\[\]]+?)\]/.exec(this.s.slice(this.i))!;
+      this.i += m[0].length;
+      this.ws();
+      // the operand may have its own sign or cast: [int]-1, [string][int]'5'
+      if (/[-+!]/.test(this.ch() ?? '')) return { t: 'cast', type: m[1], e: this.unary() };
+      return { t: 'cast', type: m[1], e: this.castItem() };
+    }
+    return this.postfix();
+  }
+
   comma(): Expr {
-    const first = this.postfix();
+    const first = this.castItem();
     this.ws();
     if (this.ch() !== ',') return first;
     const items = [first];
@@ -634,7 +642,7 @@ class Parser {
       this.i++;
       this.ws(true);
       if (this.eof()) this.incomplete();
-      items.push(this.postfix());
+      items.push(this.castItem());
       this.ws();
     }
     return { t: 'arr', items };

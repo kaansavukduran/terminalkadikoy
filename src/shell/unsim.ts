@@ -147,8 +147,8 @@ export const UNSIM: Record<SimOs, string[]> = {
   freebsd: [...BSD, 'service', 'sysrc', 'freebsd-update', 'sockstat', 'kldstat', 'zfs', 'zpool', 'gpart', 'jls'],
   openbsd: [...BSD, 'rcctl', 'syspatch', 'sysupgrade', 'pfctl', 'fw_update', 'nslookup', 'dig', 'perl'],
   gitbash: ['winget', 'ipconfig', 'tracert', 'tasklist', 'taskkill', 'systeminfo', 'robocopy', 'notepad', 'explorer', 'perl'],
-  windows: ['Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Get-NetIPAddress', 'Get-NetAdapter', 'Get-NetTCPConnection', 'Test-NetConnection', 'Resolve-DnsName', 'Export-Csv', 'Import-Csv', 'Get-CimInstance', 'Get-ComputerInfo', 'Get-WinEvent', 'Get-Volume', 'Get-Disk', 'Get-ScheduledTask', 'Install-Module', 'Find-Module', ...WIN_PROGRAMS],
-  cmd: WIN_PROGRAMS,
+  windows: ['Get-NetIPAddress', 'Get-NetAdapter', 'Get-NetTCPConnection', 'Test-NetConnection', 'Resolve-DnsName', 'Get-CimInstance', 'Get-ComputerInfo', 'Get-WinEvent', 'Get-Volume', 'Get-Disk', 'Get-ScheduledTask', 'Install-Module', 'Find-Module', ...WIN_PROGRAMS],
+  cmd: WIN_PROGRAMS.filter((n) => n !== 'robocopy'),
 };
 
 /** the marker that every engine prints; the error explainer looks for it */

@@ -2,7 +2,7 @@
 import type { PwshShell, RunCtx } from './shell';
 import { treeLines } from '../cmd/tree';
 import { PsError, PsExit, truthy, toNum, cmp, stripAnsi, at } from './shell';
-import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatTable, formatList, propNames, typeNameOf, netDate } from './values';
+import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatTable, formatList, propNames, typeNameOf, netDate, ServiceItem, SvcRow, EnumVal, MEMBER_TYPE } from './values';
 import { toWin, isHidden, wild, hasWild, DriveError } from './paths';
 import { FsError } from '../shell/vfs';
 
@@ -14,6 +14,8 @@ export interface PDef {
   type?: string;
   /** takes the remaining positional values (Write-Output a b c) */
   rest?: boolean;
+  /** the parameter exists only in this PowerShell version */
+  ps?: PsFlavor;
 }
 export interface Bound {
   get(n: string): unknown;
@@ -62,7 +64,7 @@ const CORE = 'Microsoft.PowerShell.Core';
 const SEC = 'Microsoft.PowerShell.Security';
 
 export const ALIASES: Record<string, string> = {
-  '?': 'Where-Object', '%': 'ForEach-Object', ac: 'Add-Content', cat: 'Get-Content', cd: 'Set-Location', chdir: 'Set-Location', clc: 'Clear-Content', clear: 'Clear-Host', clhy: 'Clear-History', cls: 'Clear-Host', copy: 'Copy-Item', cp: 'Copy-Item', cpi: 'Copy-Item', del: 'Remove-Item', dir: 'Get-ChildItem', echo: 'Write-Output', erase: 'Remove-Item', fl: 'Format-List', foreach: 'ForEach-Object', ft: 'Format-Table', fw: 'Format-Wide', gal: 'Get-Alias', gc: 'Get-Content', gci: 'Get-ChildItem', gcm: 'Get-Command', gdr: 'Get-PSDrive', ghy: 'Get-History', gi: 'Get-Item', gl: 'Get-Location', gm: 'Get-Member', gps: 'Get-Process', group: 'Group-Object', gv: 'Get-Variable', h: 'Get-History', history: 'Get-History', kill: 'Stop-Process', ls: 'Get-ChildItem', man: 'help', md: 'mkdir', measure: 'Measure-Object', mi: 'Move-Item', move: 'Move-Item', mv: 'Move-Item', nal: 'New-Alias', ni: 'New-Item', ps: 'Get-Process', pwd: 'Get-Location', r: 'Invoke-History', rd: 'Remove-Item', ren: 'Rename-Item', ri: 'Remove-Item', rm: 'Remove-Item', rmdir: 'Remove-Item', rni: 'Rename-Item', rv: 'Remove-Variable', sal: 'Set-Alias', saps: 'Start-Process', sc: 'Set-Content', select: 'Select-Object', sl: 'Set-Location', sleep: 'Start-Sleep', sls: 'Select-String', sort: 'Sort-Object', spps: 'Stop-Process', start: 'Start-Process', sv: 'Set-Variable', tee: 'Tee-Object', type: 'Get-Content', where: 'Where-Object', write: 'Write-Output', gu: 'Get-Unique', ii: 'Invoke-Item',
+  '?': 'Where-Object', '%': 'ForEach-Object', ac: 'Add-Content', cat: 'Get-Content', cd: 'Set-Location', chdir: 'Set-Location', clc: 'Clear-Content', clear: 'Clear-Host', clhy: 'Clear-History', cls: 'Clear-Host', copy: 'Copy-Item', cp: 'Copy-Item', cpi: 'Copy-Item', del: 'Remove-Item', dir: 'Get-ChildItem', echo: 'Write-Output', erase: 'Remove-Item', fl: 'Format-List', foreach: 'ForEach-Object', ft: 'Format-Table', fw: 'Format-Wide', gal: 'Get-Alias', gc: 'Get-Content', gci: 'Get-ChildItem', gcm: 'Get-Command', gdr: 'Get-PSDrive', ghy: 'Get-History', gi: 'Get-Item', gl: 'Get-Location', gm: 'Get-Member', gps: 'Get-Process', group: 'Group-Object', gv: 'Get-Variable', h: 'Get-History', history: 'Get-History', kill: 'Stop-Process', ls: 'Get-ChildItem', man: 'help', md: 'mkdir', measure: 'Measure-Object', mi: 'Move-Item', move: 'Move-Item', mv: 'Move-Item', nal: 'New-Alias', ni: 'New-Item', ps: 'Get-Process', pwd: 'Get-Location', r: 'Invoke-History', rd: 'Remove-Item', ren: 'Rename-Item', ri: 'Remove-Item', rm: 'Remove-Item', rmdir: 'Remove-Item', rni: 'Rename-Item', rv: 'Remove-Variable', sal: 'Set-Alias', saps: 'Start-Process', sc: 'Set-Content', select: 'Select-Object', sl: 'Set-Location', sleep: 'Start-Sleep', sls: 'Select-String', sort: 'Sort-Object', spps: 'Stop-Process', start: 'Start-Process', sv: 'Set-Variable', tee: 'Tee-Object', type: 'Get-Content', where: 'Where-Object', write: 'Write-Output', gu: 'Get-Unique', ii: 'Invoke-Item', gsv: 'Get-Service', sasv: 'Start-Service', spsv: 'Stop-Service', epcsv: 'Export-Csv', ipcsv: 'Import-Csv',
 };
 
 // ------------------------------------------------------------------ helpers
@@ -774,7 +776,7 @@ def({
   synopsis: 'Formats the output as a table.',
   examples: [['Get-ChildItem | Format-Table Name, Length', 'Shows only the name and size columns.']],
   params: [{ name: 'Property', pos: 0 }, { name: 'AutoSize', sw: true }, { name: 'Wrap', sw: true }, { name: 'HideTableHeaders', sw: true }],
-  run: (b, c) => [new FormatText(formatTable(c.input ?? [], b.has('Property') ? list(b.get('Property')).map(str) : null, c.sh.ps, c.sh.host.cols?.() ?? 120))],
+  run: (b, c) => [new FormatText(formatTable(c.input ?? [], b.has('Property') ? list(b.get('Property')).map(str) : null, c.sh.ps, c.sh.host.cols?.() ?? 120, b.sw('AutoSize')))],
 });
 def({
   name: 'Format-List',
@@ -784,7 +786,8 @@ def({
   params: [{ name: 'Property', pos: 0 }],
   run: (b, c) => {
     let props = b.has('Property') ? list(b.get('Property')).map(str) : null;
-    if (props && props.length === 1 && props[0] === '*') props = null;
+    // Format-List * shows every property; the simulator keeps its short view for files
+    if (props && props.length === 1 && props[0] === '*' && !(c.input?.[0] instanceof ServiceItem)) props = null;
     return [new FormatText(formatList(c.input ?? [], props, c.sh.ps))];
   },
 });
@@ -1097,24 +1100,79 @@ def({
       return [];
     }
     const seen = new Set<string>();
-    let out = '';
+    const out: PSObj[] = [];
+    // -MemberType Property is only Property; Properties is every kind of property (real Get-Member)
+    const kinds = b.has('MemberType') ? list(b.get('MemberType')).flatMap((x) => str(x).split(',')).map((x) => x.trim().toLowerCase()) : null;
+    const kindOk = (t: string) => {
+      if (!kinds) return true;
+      const k = t.toLowerCase();
+      return kinds.some((w) => w === 'all' || w === k || (w === 'properties' && k.endsWith('property')) || (w === 'methods' && k.endsWith('method')));
+    };
+    const nm = b.has('Name') ? list(b.get('Name')).map((x) => wild(str(x))) : null;
     for (const x of items) {
-      const tn = typeNameOf(x);
+      const tn = x instanceof ServiceItem && x.top && c.sh.ps === '7' ? 'System.Service.ServiceController#StartupType' : typeNameOf(x);
       if (seen.has(tn)) continue;
       seen.add(tn);
-      let members = MEMBERS[tn] ?? [];
+      let members = x instanceof ServiceItem ? serviceMembers(x) : MEMBERS[tn] ?? [];
       if (x instanceof PSObj && tn.includes('PSCustomObject') || tn.startsWith('Selected.')) members = [['Equals', 'Method', 'bool Equals(System.Object obj)'], ['GetHashCode', 'Method', 'int GetHashCode()'], ['GetType', 'Method', 'type GetType()'], ['ToString', 'Method', 'string ToString()'], ...[...(x as PSObj).props.keys()].filter((k) => !k.startsWith('__')).map((k): [string, string, string] => [k, 'NoteProperty', `${typeNameOf((x as PSObj).get(k)).replace('System.', '').toLowerCase()} ${k}=${str((x as PSObj).get(k))}`])];
-      const mt = b.has('MemberType') ? str(b.get('MemberType')).toLowerCase() : null;
-      const nm = b.has('Name') ? wild(str(b.get('Name'))) : null;
-      members = members.filter(([n, t]) => (!mt || t.toLowerCase().includes(mt.replace(/s$/, ''))) && (!nm || nm.test(n)));
-      const w = Math.max(4, ...members.map((m) => m[0].length));
-      const tw = Math.max(10, ...members.map((m) => m[1].length));
-      out += `\n   TypeName: ${tn}\n\n${'Name'.padEnd(w)} ${'MemberType'.padEnd(tw)} Definition\n${'----'.padEnd(w)} ${'----------'.padEnd(tw)} ----------\n`;
-      out += members.map(([n, t, d]) => `${n.padEnd(w)} ${t.padEnd(tw)} ${d}`).join('\n') + '\n\n';
+      members = members.filter(([n, t]) => kindOk(t) && (!nm || nm.some((re) => re.test(n))));
+      for (const [n, t, d] of members) out.push(new PSObj(MEMBER_TYPE, { TypeName: tn, Name: n, MemberType: t, Definition: d }));
     }
-    return [new FormatText(c.sh.ps === '5' ? '\n' + out : out)];
+    return out;
   },
 });
+/** System.ServiceProcess.ServiceController (real Get-Member output) */
+function serviceMembers(s: ServiceItem): [string, string, string][] {
+  const ps7 = s.flavor === '7';
+  const notes: [string, string, string][] = [];
+  if (ps7 && s.top) {
+    const note = (type: string, n: string) => {
+      const v = s.get(n);
+      notes.push([n, 'NoteProperty', v === null || v === undefined ? `object ${n}=null` : `${type} ${n}=${str(v)}`]);
+    };
+    note('string', 'BinaryPathName');
+    note('bool', 'DelayedAutoStart');
+    note('string', 'Description');
+    note('ServiceStartupType', 'StartupType');
+    note('string', 'UserName');
+  }
+  return [
+    ['Name', 'AliasProperty', 'Name = ServiceName'],
+    ['RequiredServices', 'AliasProperty', 'RequiredServices = ServicesDependedOn'],
+    ['Disposed', 'Event', 'System.EventHandler Disposed(System.Object, System.EventArgs)'],
+    ['Close', 'Method', 'void Close()'],
+    ['Continue', 'Method', 'void Continue()'],
+    ...(ps7 ? [] : [['CreateObjRef', 'Method', 'System.Runtime.Remoting.ObjRef CreateObjRef(type requestedType)'] as [string, string, string]]),
+    ['Dispose', 'Method', 'void Dispose(), void IDisposable.Dispose()'],
+    ['Equals', 'Method', 'bool Equals(System.Object obj)'],
+    ['ExecuteCommand', 'Method', 'void ExecuteCommand(int command)'],
+    ['GetHashCode', 'Method', 'int GetHashCode()'],
+    ['GetLifetimeService', 'Method', 'System.Object GetLifetimeService()'],
+    ['GetType', 'Method', 'type GetType()'],
+    ['InitializeLifetimeService', 'Method', 'System.Object InitializeLifetimeService()'],
+    ['Pause', 'Method', 'void Pause()'],
+    ['Refresh', 'Method', 'void Refresh()'],
+    ['Start', 'Method', 'void Start(), void Start(string[] args)'],
+    ['Stop', 'Method', ps7 ? 'void Stop(), void Stop(bool stopDependentServices)' : 'void Stop()'],
+    ['WaitForStatus', 'Method', 'void WaitForStatus(System.ServiceProcess.ServiceControllerStatus desiredStatus), void WaitForStatus(System.ServiceProcess.ServiceControllerStatus desiredStatus, timespan timeout)'],
+    ...notes,
+    ['CanPauseAndContinue', 'Property', 'bool CanPauseAndContinue {get;}'],
+    ['CanShutdown', 'Property', 'bool CanShutdown {get;}'],
+    ['CanStop', 'Property', 'bool CanStop {get;}'],
+    ['Container', 'Property', 'System.ComponentModel.IContainer Container {get;}'],
+    ['DependentServices', 'Property', 'System.ServiceProcess.ServiceController[] DependentServices {get;}'],
+    ['DisplayName', 'Property', 'string DisplayName {get;set;}'],
+    ['MachineName', 'Property', 'string MachineName {get;set;}'],
+    ['ServiceHandle', 'Property', 'System.Runtime.InteropServices.SafeHandle ServiceHandle {get;}'],
+    ['ServiceName', 'Property', 'string ServiceName {get;set;}'],
+    ['ServicesDependedOn', 'Property', 'System.ServiceProcess.ServiceController[] ServicesDependedOn {get;}'],
+    ['ServiceType', 'Property', 'System.ServiceProcess.ServiceType ServiceType {get;}'],
+    ['Site', 'Property', 'System.ComponentModel.ISite Site {get;set;}'],
+    ['StartType', 'Property', 'System.ServiceProcess.ServiceStartMode StartType {get;}'],
+    ['Status', 'Property', 'System.ServiceProcess.ServiceControllerStatus Status {get;}'],
+    ['ToString', 'ScriptMethod', 'System.Object ToString();'],
+  ];
+}
 const MEMBERS: Record<string, [string, string, string][]> = {
   'System.String': [
     ['Contains', 'Method', 'bool Contains(string value)'], ['EndsWith', 'Method', 'bool EndsWith(string value)'], ['IndexOf', 'Method', 'int IndexOf(string value)'], ['Insert', 'Method', 'string Insert(int startIndex, string value)'], ['PadLeft', 'Method', 'string PadLeft(int totalWidth)'], ['PadRight', 'Method', 'string PadRight(int totalWidth)'], ['Replace', 'Method', 'string Replace(string oldValue, string newValue)'], ['Split', 'Method', 'string[] Split(char separator)'], ['StartsWith', 'Method', 'bool StartsWith(string value)'], ['Substring', 'Method', 'string Substring(int startIndex, int length)'], ['ToLower', 'Method', 'string ToLower()'], ['ToUpper', 'Method', 'string ToUpper()'], ['Trim', 'Method', 'string Trim()'], ['Length', 'Property', 'int Length {get;}'],
@@ -1574,20 +1632,377 @@ def({
   name: 'ConvertTo-Json',
   module: UTIL,
   synopsis: 'Converts an object to a JSON-formatted string.',
-  params: [{ name: 'InputObject', pos: 0 }, { name: 'Depth' }, { name: 'Compress', sw: true }],
+  params: [{ name: 'InputObject', pos: 0 }, { name: 'Depth' }, { name: 'Compress', sw: true }, { name: 'EnumsAsStrings', sw: true, ps: '7' }],
   run: (b, c) => {
-    const items = b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? [];
+    const ps7 = c.sh.ps === '7';
+    let items = b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? [];
+    // Windows PowerShell 5.1 does not take $null from the pipeline (real output)
+    if (!ps7) items = items.filter((x) => x !== null && x !== undefined);
+    const max = b.has('Depth') ? toNum(b.get('Depth')) : 2;
+    let cut = false;
+    // an object or a list deeper than -Depth becomes its text; a list of services gives their names
+    const flat = (v: unknown): string => (Array.isArray(v) ? v.map((x) => (x instanceof ServiceItem ? x.shown : str(x))).join(' ') : str(v));
     const plain = (v: unknown, d: number): unknown => {
+      if (v === null || v === undefined) return null;
+      if (v instanceof EnumVal) return b.sw('EnumsAsStrings') ? v.name : v.value;
+      if (typeof v !== 'object' || v instanceof Date) return v instanceof Date ? v.toISOString() : v;
+      if (v instanceof ScriptBlock) return v.src;
+      if (d > max) {
+        cut = true;
+        return flat(v);
+      }
+      if (Array.isArray(v)) return v.map((x) => plain(x, d + 1));
       if (v instanceof Hashtable) return Object.fromEntries([...v.map].map(([k, x]) => [k, plain(x, d + 1)]));
-      if (v instanceof PSObj) return Object.fromEntries([...v.props].filter(([k]) => !k.startsWith('__')).map(([k, x]) => [k, d > 2 ? str(x) : plain(x, d + 1)]));
+      if (v instanceof ServiceItem) return Object.fromEntries(v.jsonProps(d === 0).map((k) => [k, plain(v.get(k), d + 1)]));
+      if (v instanceof PSObj) return Object.fromEntries([...v.props].filter(([k]) => !k.startsWith('__')).map(([k, x]) => [k, plain(x, d + 1)]));
       if (v instanceof FileItem) return { Name: v.Name, FullName: v.FullName, Length: v.Length ?? null, LastWriteTime: v.LastWriteTime.toISOString() };
       if (v instanceof ProcessItem) return { Name: v.ProcessName, Id: v.Id, CPU: v.CPU };
-      if (Array.isArray(v)) return v.map((x) => plain(x, d + 1));
-      if (v instanceof Date) return v.toISOString();
-      return v ?? null;
+      return str(v);
     };
     const val = items.length === 1 ? plain(items[0], 0) : plain(items, 0);
-    return [b.sw('Compress') ? JSON.stringify(val) : JSON.stringify(val, null, c.sh.ps === '7' ? 2 : 4)];
+    if (cut && ps7) c.sh.write(`\x1b[33;1mWARNING: Resulting JSON is truncated as serialization has exceeded the set depth of ${max}.\x1b[0m\n`);
+    if (b.sw('Compress')) return [ps7 ? JSON.stringify(val) : json5(val)];
+    return [ps7 ? JSON.stringify(val, null, 2) : pretty5(val, 0)];
+  },
+});
+/** Windows PowerShell 5.1 (JavaScriptSerializer) also escapes ' < > & (real output) */
+function json5(v: unknown): string {
+  return JSON.stringify(v).replace(/[<>'&]/g, (ch) => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+/** the 5.1 layout: "key":  value, and a nested list or object indents 4 past the column where it starts (real output) */
+function pretty5(v: unknown, col: number): string {
+  if (v === null || typeof v !== 'object') return json5(v);
+  const pad = (n: number) => ' '.repeat(n);
+  const open = Array.isArray(v) ? '[' : '{';
+  const close = Array.isArray(v) ? ']' : '}';
+  const inner = col + 4;
+  const parts = Array.isArray(v)
+    ? v.map((x) => pad(inner) + pretty5(x, inner))
+    : Object.entries(v as Record<string, unknown>).map(([k, x]) => {
+        const head = `${json5(k)}:  `;
+        return pad(inner) + head + pretty5(x, inner + head.length);
+      });
+  return `${open}\n${parts.join(',\n')}\n${pad(col)}${close}`;
+}
+
+// ------------------------------------------------------------------ services
+// The data is real Windows output (src/pwsh/services.ts, made by tests/win-parity/gen-services.py).
+// It loads on first use, so the other tracks do not download it.
+let svcLoad: Promise<void> | null = null;
+function loadServices(): Promise<void> {
+  svcLoad ??= import('./services').then((m) => {
+    for (const r of m.SVC_ROWS) ServiceItem.rows.set(r[0].toLowerCase(), r);
+    for (const n of m.NO_HANDLE) ServiceItem.noHandle.add(n.toLowerCase());
+  });
+  return svcLoad;
+}
+/** Get-Service lists services; drivers are found only by their exact name (Get-Service Afd) */
+function listedServices(): SvcRow[] {
+  return [...ServiceItem.rows.values()].filter((r) => r[3] >= 16);
+}
+function svcMissing(c: Call, n: string, cmd: string, byDisplay = false) {
+  c.error(new PsError(`Cannot find any service with ${byDisplay ? 'display name' : 'service name'} '${n}'.`, 'ObjectNotFound', n, 'ServiceCommandException', `${byDisplay ? 'NoServiceFoundForGivenDisplayName' : 'NoServiceFoundForGivenName'},${cmdId(cmd)}`));
+}
+/** the services that -Name, -DisplayName or the pipeline name, in the order given (real Get-Service) */
+async function pickServices(b: Bound, c: Call, cmd: string): Promise<ServiceItem[]> {
+  await loadServices();
+  const flavor = c.sh.ps;
+  const mk = (r: SvcRow) => new ServiceItem(r, flavor, r[0], true);
+  const fromPipe = (b.has('InputObject') ? list(b.get('InputObject')) : cmd === 'Get-Service' ? [] : c.input ?? []).filter((x): x is ServiceItem => x instanceof ServiceItem);
+  if (fromPipe.length) return fromPipe.map((x) => mk(x.row));
+  const pipeNames = cmd !== 'Get-Service' && !b.has('Name') && !b.has('DisplayName') ? (c.input ?? []).map(str) : [];
+  const byDisplay = !b.has('Name') && b.has('DisplayName');
+  const pats = byDisplay ? list(b.get('DisplayName')).map(str) : b.has('Name') ? list(b.get('Name')).map(str) : pipeNames;
+  let rows: SvcRow[] = [];
+  if (!pats.length) rows = listedServices();
+  for (const n of pats) {
+    if (!byDisplay && !hasWild(n)) {
+      const r = ServiceItem.rows.get(n.toLowerCase());
+      if (r) rows.push(r);
+      else svcMissing(c, n, cmd);
+      continue;
+    }
+    const re = wild(n);
+    const m = listedServices().filter((r) => re.test(byDisplay ? r[1] : r[0]));
+    if (!m.length && !hasWild(n)) svcMissing(c, n, cmd, true);
+    rows.push(...m);
+  }
+  // Get-Service gives the services sorted by name, whatever the order of the names (real output)
+  rows = rows.filter((r, i) => rows.indexOf(r) === i).sort((x, y) => x[0].localeCompare(y[0], 'en', { sensitivity: 'base' }));
+  for (const [param, keep] of [['Include', true], ['Exclude', false]] as const) {
+    if (!b.has(param)) continue;
+    const res = list(b.get(param)).map((x) => wild(str(x)));
+    rows = rows.filter((r) => res.some((re) => re.test(r[0])) === keep);
+  }
+  return rows.map(mk);
+}
+const svcLabel = (s: ServiceItem) => `${s.row[1]} (${s.row[0]})`;
+/** an error about one service names the controller object (real output) */
+function svcError(msg: string, category: string, fqid: string, cmd: string) {
+  const e = new PsError(msg, category, 'System.ServiceProcess.ServiceController', 'ServiceCommandException', `${fqid},${cmdId(cmd)}`);
+  e.targetType = 'ServiceController';
+  return e;
+}
+const SVC_PARAMS: PDef[] = [{ name: 'Name', aliases: ['ServiceName'], pos: 0 }, { name: 'DisplayName' }, { name: 'InputObject' }, { name: 'Include' }, { name: 'Exclude' }, { name: 'PassThru', sw: true }, { name: 'WhatIf', sw: true }, { name: 'Confirm', sw: true }, { name: 'Force', sw: true }];
+def({
+  name: 'Get-Service',
+  module: MGMT,
+  synopsis: 'Gets the services on the computer.',
+  description: 'The Get-Service cmdlet gets objects that represent the services on a computer, including running and stopped services. The list in Terminal Kadıköy comes from a real Windows computer.',
+  examples: [['Get-Service', 'Shows all services.'], ['Get-Service Spooler', 'Shows the Print Spooler service.'], ['Get-Service | Where-Object Status -eq Running', 'Shows the services that run now.'], ['Get-Service -Name W*', 'Shows the services with a name that starts with W.'], ['Get-Service Dhcp -DependentServices', 'Shows the services that need the DHCP Client service.']],
+  params: [{ name: 'Name', aliases: ['ServiceName'], pos: 0 }, { name: 'DisplayName' }, { name: 'Include' }, { name: 'Exclude' }, { name: 'InputObject' }, { name: 'DependentServices', aliases: ['DS'], sw: true }, { name: 'RequiredServices', aliases: ['SDO', 'ServicesDependedOn'], sw: true }],
+  run: async (b, c) => {
+    const out = await pickServices(b, c, 'Get-Service');
+    if (b.sw('DependentServices') || b.sw('RequiredServices')) return out.flatMap((s) => [...(b.sw('DependentServices') ? (s.get('DependentServices') as ServiceItem[]) : []), ...(b.sw('RequiredServices') ? (s.get('ServicesDependedOn') as ServiceItem[]) : [])]);
+    return out;
+  },
+});
+// Start, stop and restart. The runner of the real-output checks is an administrator; Terminal Kadıköy is a
+// normal (not elevated) window, so a change is refused with the error of a normal window (documentation-based).
+// -WhatIf, the not-found error and the dependent-services error are real output.
+for (const [cmd, verb, synopsis] of [
+  ['Start-Service', 'start', 'Starts one or more stopped services.'],
+  ['Stop-Service', 'stop', 'Stops one or more running services.'],
+  ['Restart-Service', 'restart', 'Stops and then starts one or more services.'],
+] as const) {
+  def({
+    name: cmd,
+    module: MGMT,
+    synopsis,
+    description: `${synopsis} Changing a service needs a PowerShell window that runs as administrator.`,
+    examples: [[`${cmd} Spooler -WhatIf`, 'Shows what would happen, and changes nothing.']],
+    params: SVC_PARAMS,
+    run: async (b, c) => {
+      const out: ServiceItem[] = [];
+      for (const s of await pickServices(b, c, cmd)) {
+        if (b.sw('WhatIf')) {
+          c.sh.write(`What if: Performing the operation "${cmd}" on target "${svcLabel(s)}".\n`);
+          continue;
+        }
+        if (verb !== 'start' && !b.sw('Force') && (s.get('DependentServices') as ServiceItem[]).some((d) => d.running)) {
+          c.error(svcError(`Cannot stop service '${svcLabel(s)}' because it has dependent services. It can only be stopped if the Force flag is set.`, 'InvalidOperation', 'ServiceHasDependentServices', cmd));
+          continue;
+        }
+        if (verb === 'start' && s.running) {
+          if (b.sw('PassThru')) out.push(s);
+          continue;
+        }
+        if (verb === 'stop' && !s.running) {
+          if (b.sw('PassThru')) out.push(s);
+          continue;
+        }
+        if (verb === 'start') c.error(svcError(`Service '${svcLabel(s)}' cannot be started due to the following error: Cannot open ${s.row[0]} service on computer '.'.`, 'OpenError', 'CouldNotStartService', cmd));
+        else c.error(svcError(`Service '${svcLabel(s)}' cannot be stopped due to the following error: Cannot open ${s.row[0]} service on computer '.'.`, 'CloseError', 'CouldNotStopService', cmd));
+      }
+      return out;
+    },
+  });
+}
+def({
+  name: 'Set-Service',
+  module: MGMT,
+  synopsis: 'Starts, stops, and suspends a service, and changes its properties.',
+  description: 'Changes the start type, the display name or the state of a service. Changing a service needs a PowerShell window that runs as administrator.',
+  examples: [['Set-Service Spooler -StartupType Manual -WhatIf', 'Shows what would happen, and changes nothing.']],
+  params: [...SVC_PARAMS.filter((p) => p.name !== 'Include' && p.name !== 'Exclude' && p.name !== 'DisplayName'), { name: 'DisplayName' }, { name: 'StartupType', aliases: ['StartMode', 'SM', 'ST'] }, { name: 'Status' }, { name: 'Description' }],
+  run: async (b, c) => {
+    await loadServices();
+    const fromPipe = (b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? []).filter((x): x is ServiceItem => x instanceof ServiceItem);
+    const targets: ServiceItem[] = [...fromPipe];
+    if (!targets.length) {
+      const n = str(b.get('Name') ?? '');
+      const r = ServiceItem.rows.get(n.toLowerCase());
+      if (!r) {
+        const e = new PsError(c.sh.ps === '7' ? `Service '${n}' was not found on computer '.'.` : `Service ${n} was not found on computer '.'.`, 'ObjectNotFound', '.', 'InvalidOperationException', 'InvalidOperationException,' + cmdId('Set-Service'));
+        c.error(e);
+        return [];
+      }
+      targets.push(new ServiceItem(r, c.sh.ps, r[0], true));
+    }
+    for (const s of targets) {
+      if (b.sw('WhatIf')) {
+        c.sh.write(`What if: Performing the operation "Set-Service" on target "${svcLabel(s)}".\n`);
+        continue;
+      }
+      c.error(svcError(`Service '${svcLabel(s)}' cannot be configured due to the following error: Access is denied`, 'PermissionDenied', 'CouldNotSetService', 'Set-Service'));
+    }
+    return [];
+  },
+});
+
+// ------------------------------------------------------------------ CSV
+// PowerShell 7 writes no #TYPE line unless -IncludeTypeInformation; Windows PowerShell 5.1 writes it
+// unless -NoTypeInformation. Every value is put in double quotes.
+function csvLines(items: unknown[], b: Bound, c: Call): string[] {
+  const d = b.has('Delimiter') ? str(b.get('Delimiter')) : ',';
+  const mode = b.has('UseQuotes') ? str(b.get('UseQuotes')).toLowerCase() : 'always';
+  // a value that is $null gives an empty field without quotes
+  const q = (v: unknown) => {
+    if (v === null || v === undefined) return '';
+    const t = Array.isArray(v) ? typeNameOf(v) : str(v);
+    if (mode === 'never' || (mode === 'asneeded' && !t.includes(d) && !/["\r\n]/.test(t))) return t;
+    return '"' + t.replace(/"/g, '""') + '"';
+  };
+  const out: string[] = [];
+  if (!items.length) return out;
+  const first = items[0];
+  // a hashtable is a .NET object here: its own properties, not its keys
+  const HASH = ['IsReadOnly', 'IsFixedSize', 'IsSynchronized', 'Keys', 'Values', 'SyncRoot', 'Count'];
+  const hashVal = (h: Hashtable, n: string): unknown => (n === 'Count' ? h.map.size : n === 'Keys' ? 'System.Collections.Hashtable+KeyCollection' : n === 'Values' ? 'System.Collections.Hashtable+ValueCollection' : n === 'SyncRoot' ? 'System.Object' : false);
+  const names = first instanceof Hashtable ? HASH : propNames(first).filter((k) => !k.startsWith('__'));
+  const typed = c.sh.ps === '7' ? b.sw('IncludeTypeInformation') : !b.sw('NoTypeInformation');
+  if (typed) out.push('#TYPE ' + typeNameOf(first));
+  out.push(names.map(q).join(d));
+  for (const it of items) {
+    out.push(names.map((n) => q(it instanceof Hashtable ? hashVal(it, n) : getProp(it, n, c.sh.ps))).join(d));
+  }
+  return out;
+}
+function parseCsv(text: string, delim: string): PSObj[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  let i = 0;
+  const t = text.replace(/\r\n/g, '\n');
+  while (i < t.length) {
+    const ch = t[i];
+    if (quoted) {
+      if (ch === '"' && t[i + 1] === '"') {
+        cell += '"';
+        i += 2;
+        continue;
+      }
+      if (ch === '"') quoted = false;
+      else cell += ch;
+      i++;
+      continue;
+    }
+    if (ch === '"') quoted = true;
+    else if (ch === delim) {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+    i++;
+  }
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  const data = rows.filter((r) => !(r.length === 1 && r[0] === '') && !r[0]?.startsWith('#TYPE'));
+  if (!data.length) return [];
+  const head = data[0].map((h, k) => h || `H${k + 1}`);
+  return data.slice(1).map((r) => {
+    const o = new PSObj();
+    head.forEach((h, k) => o.props.set(h, r[k] ?? null));
+    return o;
+  });
+}
+const CSV_PARAMS: PDef[] = [{ name: 'Delimiter' }, { name: 'NoTypeInformation', aliases: ['NTI'], sw: true }, { name: 'IncludeTypeInformation', aliases: ['ITI'], sw: true, ps: '7' }, { name: 'UseQuotes', ps: '7' }, { name: 'UseCulture', sw: true }];
+def({
+  name: 'ConvertTo-Csv',
+  module: UTIL,
+  synopsis: 'Converts .NET objects into a series of character-separated value (CSV) strings.',
+  examples: [['Get-Process | Select-Object Name,Id | ConvertTo-Csv', 'Shows the processes as CSV text.']],
+  params: [{ name: 'InputObject', pos: 0 }, ...CSV_PARAMS],
+  run: (b, c) => csvLines(b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? [], b, c),
+});
+def({
+  name: 'Export-Csv',
+  module: UTIL,
+  synopsis: 'Converts objects into a series of character-separated value (CSV) strings and saves the strings to a file.',
+  examples: [['Get-Process | Select-Object Name,Id | Export-Csv procs.csv', 'Saves the processes in a CSV file.']],
+  params: [{ name: 'Path', aliases: ['FilePath'], pos: 0 }, { name: 'InputObject' }, { name: 'Append', sw: true }, { name: 'Force', sw: true }, { name: 'NoClobber', sw: true }, { name: 'Encoding' }, ...CSV_PARAMS],
+  run: async (b, c) => {
+    const path = b.has('Path') ? str(b.get('Path')) : '';
+    let items = b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? [];
+    if (!b.has('InputObject') && !c.input) {
+      // without a pipeline, PowerShell asks for the objects
+      items = await askMandatory(c, 'Export-Csv', 'InputObject');
+      if (!items.length) return [];
+    }
+    if (!path) {
+      c.error(new PsError('You must specify either the -Path or -LiteralPath parameters, but not both.', 'InvalidData', '', 'InvalidOperationException', `CannotSpecifyPathAndLiteralPath,${cmdId('Export-Csv')}`));
+      return [];
+    }
+    let lines = csvLines(items, b, c);
+    let full = '';
+    try {
+      full = c.sh.abs(path);
+    } catch {
+      /* writeFile reports a bad drive */
+    }
+    const old = full ? c.sh.fs.lookup(full) : null;
+    if (old && old.type !== 'dir' && b.sw('NoClobber')) {
+      const win = toWin(full);
+      c.error(new PsError(`The file '${win}' already exists.`, 'ResourceExists', win, 'IOException', `NoClobber,${cmdId('Export-Csv')}`));
+      return [];
+    }
+    if (b.sw('Append') && old && old.type !== 'dir') {
+      // the file has a header already: the new objects must have its columns
+      const head = parseCsv(c.sh.fs.readFile(full).split('\n').filter((l) => !l.startsWith('#TYPE')).slice(0, 1).join('\n') + '\nx', b.has('Delimiter') ? str(b.get('Delimiter')) : ',');
+      const cols = head.length ? [...head[0].props.keys()] : [];
+      const mine = items.length ? (propNames(items[0]).filter((k) => !k.startsWith('__'))) : [];
+      const missing = cols.find((col) => !mine.some((m) => m.toLowerCase() === col.toLowerCase()));
+      if (missing && !b.sw('Force')) {
+        c.error(new PsError(`Cannot append CSV content to the following file: ${path}. The appended object does not have a property that corresponds to the following column: ${missing}. To continue with mismatched properties, add the -Force parameter, and then retry the command.`, 'InvalidData', missing, 'InvalidOperationException', `CannotAppendCsvWithMismatchedPropertyNames,${cmdId('Export-Csv')}`));
+        return [];
+      }
+      const firstData = lines.findIndex((x) => !x.startsWith('#TYPE'));
+      lines = lines.slice(firstData + 1);
+    }
+    c.sh.writeFile(path, lines.map((l) => l + '\n').join(''), b.sw('Append'), c.ctx, 'Export-Csv');
+    return [];
+  },
+});
+def({
+  name: 'ConvertFrom-Csv',
+  module: UTIL,
+  synopsis: 'Converts object properties in character-separated value (CSV) format into CSV versions of the original objects.',
+  params: [{ name: 'InputObject', pos: 0 }, { name: 'Delimiter', pos: 1 }, { name: 'Header' }, { name: 'UseCulture', sw: true }],
+  run: (b, c) => {
+    const src = (b.has('InputObject') ? list(b.get('InputObject')) : c.input ?? []).map(str).join('\n');
+    const head = b.has('Header') ? list(b.get('Header')).map(str) : null;
+    const d = b.has('Delimiter') ? str(b.get('Delimiter')) : ',';
+    return parseCsv((head ? head.map((h) => '"' + h + '"').join(d) + '\n' : '') + src, d);
+  },
+});
+def({
+  name: 'Import-Csv',
+  module: UTIL,
+  synopsis: 'Creates table-like custom objects from the items in a character-separated value (CSV) file.',
+  examples: [['Import-Csv people.csv', 'Shows the rows of a CSV file as objects.'], ['Import-Csv people.csv | Where-Object Age -gt 30', 'Keeps the rows where Age is more than 30.']],
+  params: [{ name: 'Path', aliases: ['LiteralPath'], pos: 0, rest: true }, { name: 'Delimiter', pos: 1 }, { name: 'Header' }, { name: 'Encoding' }, { name: 'UseCulture', sw: true }],
+  run: async (b, c) => {
+    let ps = paths(b, c);
+    if (!ps.length) {
+      ps = await askMandatory(c, 'Import-Csv', 'Path');
+      if (!ps.length) return [];
+    }
+    const out: unknown[] = [];
+    const d = b.has('Delimiter') ? str(b.get('Delimiter')) : ',';
+    const head = b.has('Header') ? list(b.get('Header')).map(str) : null;
+    for (const p of ps) {
+      const found = c.sh.resolveItems(p);
+      if (!found.length && !hasWild(p)) {
+        c.error(new PsError(`Could not find file '${winOf(c, p)}'.`, 'OpenError', '', 'FileNotFoundException', `FileOpenFailure,${cmdId('Import-Csv')}`));
+        continue;
+      }
+      for (const it of found) {
+        if (it.isDir) {
+          c.error(new PsError(`Access to the path '${it.win}' is denied.`, 'OpenError', '', 'UnauthorizedAccessException', `FileOpenFailure,${cmdId('Import-Csv')}`));
+          continue;
+        }
+        const text = c.sh.fs.readFile(it.path);
+        out.push(...parseCsv((head ? head.map((h) => '"' + h + '"').join(d) + '\n' : '') + text, d));
+      }
+    }
+    return out;
   },
 });
 

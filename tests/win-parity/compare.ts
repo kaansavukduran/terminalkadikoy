@@ -10,7 +10,7 @@ import { PwshShell, PsExit, stripAnsi } from '../../src/pwsh/shell';
 export function loadRuns(file: string) {
   return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
-let info: { computer: string; user: string } = { computer: '', user: '' };
+let info: { computer: string; user: string; date?: string } = { computer: '', user: '' };
 
 // older runs put a $PSStyle line before every 5.1 command: undo its shift
 const PREFIX = "$PSStyle.OutputRendering='PlainText' 2>$null; ";
@@ -30,15 +30,24 @@ function norm(s: string, dir: string) {
   // old runs: the removed 5.1 $PSStyle error left its blank line before the next error
   return unprefix(clean).replace(/^\n(?=\S+ : )/, '')
     .split(dir).join('C:\\Users\\kaan')
+    // per-user services carry a random suffix for each logon session
+    .replace(/((?:Svc|Service|UserService)_)[0-9a-f]{4,6}\b/g, '$1xxxxx')
     // whoami prints the computer name in lower case
     .replace(new RegExp(info.computer + '(?=\\\\)', 'gi'), 'desktop-kadikoy')
     .replace(new RegExp(info.computer, 'gi'), 'DESKTOP-KADIKOY')
     .replace(new RegExp('\\b' + info.user + '\\b', 'gi'), 'kaan')
     .split('\n').map((l) => l.trimEnd()).join('\n')
+    // 5.1 breaks a long "+ CategoryInfo" line after 118 characters; the place depends on the length of
+    // the home path (C:\\tk\\18 on the runner), so compare the text without that break
+    .replace(/^( {4}\+ (?:CategoryInfo|FullyQualifiedErrorId) .*)\n {3}(\S.*)$/gm, '$1$2')
+    // robocopy: the clock of the run, and Speed lines that real robocopy prints only for a slow copy
+    .replace(/^( {2}Started| {3}Ended) : .*$/gm, '$1 : Tuesday, December 15, 2026 7:33:00 AM')
+    .replace(/^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2} ERROR/gm, '2026/12/15 07:33:00 ERROR')
+    .replace(/\n\n\n {3}Speed : .*\n {3}Speed : .*/g, '')
     .replace(/Serial Number is [0-9A-F]{4}-[0-9A-F]{4}/gi, 'Serial Number is 7A3E-1F2C')
     .replace(/Dir\(s\) +[\d,]+ bytes free/g, 'Dir(s)  N bytes free')
     // new items get the runner's clock: show every time as the fixed stamp
-    .replace(/\b\d{1,2}:\d{2} (AM|PM)\b/g, '7:33 AM')
+    .replace(/ +\d{1,2}:\d{2} (AM|PM)\b/g, ' 7:33 AM')
     .replace(/\n+$/, '');
 }
 
@@ -70,8 +79,12 @@ const KNOWN: [string, RegExp, string][] = [
   ['cmd', /^dir \| sort$/, 'runner-clock'],
   // a nested cmd gets its arguments through .NET quoting
   ['cmd', /^cmd \/c/, 'quote-escaping'],
-  // not in the simulator yet
-  ['cmd', /^robocopy\b/, 'not-simulated'],
+  // the runner is a server with its own services; these cases give the names for the simulator's list
+  ['ps', /^Get-Service \| Select-Object -First 3$|^Get-Service AppIDSvc,/, 'runner-services'],
+  // these cases are the data of src/pwsh/services.ts (tests/win-parity/gen-services.py)
+  ['ps', /^Get-Service \| ForEach-Object \{|^'Afd',|^Get-Service \| Where-Object \{ \$null -eq \$_\.ServiceHandle/, 'service-data'],
+  // the simulator leaves out the runner's third-party programs and server roles (Apache, IIS, Google Updater)
+  ['ps', /^Get-Service \| Measure-Object|^Get-Service W\* |^Get-Service -DisplayName \*Update\*$|^Get-Service Dhcp \| ConvertTo-Json$/, 'runner-services'],
 ];
 
 async function sim(flavor: '7' | '5' | 'cmd', cmd: string) {
@@ -87,7 +100,10 @@ async function sim(flavor: '7' | '5' | 'cmd', cmd: string) {
     if (n.children) for (const c of n.children.values()) walk(c);
   };
   walk(fs.root);
-  fs.now = () => stamp;
+  // new items get the runner's date (collect.ps1 saves it); the time of day is made the same in norm()
+  const [y, mo, da] = (info.date ?? '2026-12-09').split('-').map(Number);
+  const today = new Date(y, mo - 1, da, 7, 33, 0).getTime();
+  fs.now = () => today;
   // cmd.exe with redirected output lays out dir /w for 80 columns
   const sh = createShell(spec, { readLine: async () => null, pager: async () => {}, clear: () => {}, cols: () => (flavor === 'cmd' ? 80 : 120), rows: () => 30 }, fs) as PwshShell;
   (sh as any).plainHome = true;
@@ -101,7 +117,7 @@ async function sim(flavor: '7' | '5' | 'cmd', cmd: string) {
     if (!(e instanceof PsExit)) throw e;
   }
   // the runner saves stdout and stderr apart: compare in the same order
-  return flavor === 'cmd' && rec ? (rec as { out: string }).out + (rec as { err: string }).err : out;
+  return rec ? (rec as { out: string }).out + (rec as { err: string }).err : out;
 }
 
 export async function comparePs(data: any, filter?: string) {
@@ -119,7 +135,7 @@ export async function comparePs(data: any, filter?: string) {
     const real = norm((r.out ?? '') + (r.err ?? ''), r.dir);
     // -NonInteractive hides suggestions and mandatory-parameter prompts
     const mine = norm(await sim(r.shell, r.cmd), '\u0000')
-      .replace(/\n*Suggestion \[3,General\][\s\S]*?\n\.\\\S+/, '')
+      .replace(/\n*Suggestion \[3,General\][\s\S]*?\n\.\\\S+\n*/, '')
       .replace(/^\ncmdlet \S+ at command pipeline position 1\nSupply values for the following parameters:\n/, '');
     if (real === mine) same++;
     else diffs.push(`=== [${r.shell}] ${r.cmd}\n--- real\n${real}\n--- sim\n${mine}\n`);

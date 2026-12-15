@@ -6,6 +6,7 @@ import { WIN_VERSION, dateText, isReadOnly, cmdWild, splitArgs } from './util';
 import { treeLines, VOLUME } from './tree';
 import { toWin, isHidden, DriveError } from '../pwsh/paths';
 import HELP from './help.json';
+import { RC_HELP } from './robocopy-help';
 
 export interface Io {
   out(s: string): void;
@@ -741,6 +742,11 @@ cmd(['help'], {
       return 1;
     }
     const def = COMMANDS.get(what);
+    // help runs `robocopy /?` (real cmd: the robocopy text, then exit code 1)
+    if (what === 'robocopy' && def) {
+      def.run({ ...c, args: ['/?'], raw: '/?', name: 'robocopy' });
+      return 1;
+    }
     if (def?.help) {
       c.io.out(def.help);
       return 1;
@@ -959,6 +965,176 @@ cmd(['xcopy'], {
     }
     c.io.out(`${files.length} File(s) copied\n`);
     return 0;
+  },
+});
+
+// ------------------------------------------------------------------ robocopy
+// Checked against real robocopy output (Windows Server 2025 runner, tests/win-parity/golden.json):
+// header, item lines, summary table, exit codes and the error texts. Speed lines are left out: real robocopy
+// prints them only when the copy took a measurable time.
+const RC_LINE = '-'.repeat(79);
+const RC_SUM = '-'.repeat(78);
+const RC_USAGE =
+  '       Simple Usage :: ROBOCOPY source destination /MIR\n\n' +
+  '             source :: Source Directory (drive:\\path or \\\\server\\share\\path).\n' +
+  '        destination :: Destination Dir  (drive:\\path or \\\\server\\share\\path).\n' +
+  '               /MIR :: Mirror a complete directory tree.\n\n' +
+  '    For more usage information run ROBOCOPY /?\n\n' +
+  '                                                          \n' +
+  '****  /MIR can DELETE files as well as copy them !\n';
+// the order of the Options line (real output). /NJS is shown there; its place among /NDL /NFL /S is a guess.
+// /NJH hides the whole header, so its place never shows
+const RC_ORDER = ['/l', '/ndl', '/nfl', '/njs', '/s', '/e', '/dcopy:da', '/copy:dat', '/purge', '/mir', '/mov', '/move', '/np'];
+const RC_KNOWN = new Set([...RC_ORDER, '/njh', '/njs']);
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function rcDate(d: Date) {
+  const h = d.getHours() % 12 || 12;
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} ${h}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+}
+function rcBytes(n: number) {
+  if (n < 1024) return String(n);
+  const units = ['k', 'm', 'g', 't'];
+  let v = n / 1024;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+cmd(['robocopy'], {
+  internal: false,
+  path: SYS + 'Robocopy.exe',
+  run: (c) => {
+    const sh = c.sh;
+    const now = new Date(sh.fs.now());
+    const out = (t: string) => c.io.out(t);
+    const title = `\n${RC_LINE}\n   ROBOCOPY     ::     Robust File Copy for Windows                              \n${RC_LINE}\n\n  Started : ${rcDate(now)}\n`;
+    const win = (p: string) => toWin(p).replace(/\\?$/, '\\');
+    const args = c.args;
+    if (!args.length) {
+      out(title + RC_USAGE);
+      return 16;
+    }
+    if (args.includes('/?')) {
+      out(title + RC_HELP);
+      return 16;
+    }
+    const names = plain(args);
+    const o = opts(args);
+    const [src, dst] = names;
+    const specs = names.slice(2);
+    const srcPath = abs(c, src);
+    const dstPath = dst !== undefined ? abs(c, dst) : null;
+    const bad = args.findIndex((a) => isSwitch(a) && !RC_KNOWN.has(a.toLowerCase()) && !/^\/(r|w):\d+$/i.test(a));
+    // real robocopy stops reading switches at the first invalid one
+    const seen = bad >= 0 ? opts(args.slice(0, bad)) : o;
+    const mir = seen.includes('/mir');
+    const move = seen.includes('/move');
+    const flags = new Set(seen);
+    if (mir) ['/s', '/e', '/purge'].forEach((f) => flags.add(f));
+    if (flags.has('/e')) flags.add('/s');
+    if (move) flags.add('/mov');
+    const list = flags.has('/l');
+    const optText = [...(specs.length || bad >= 0 || list ? [] : ['*.*']), ...RC_ORDER.filter((f) => flags.has(f) && f !== '/move' && !(f === '/mov' && move)).map((f) => f.toUpperCase()).flatMap((f) => (f === '/COPY:DAT' || f === '/DCOPY:DA' ? [] : [f]))];
+    // /DCOPY:DA and /COPY:DAT are the defaults; they come after /S /E and before /PURGE (real output)
+    const at = optText.findIndex((f) => ['/PURGE', '/MIR', '/MOV', '/NP'].includes(f));
+    optText.splice(at < 0 ? optText.length : at, 0, '/DCOPY:DA', '/COPY:DAT');
+    if (move) optText.splice(optText.indexOf('/COPY:DAT') + 1, 0, '/MOVE');
+    const options = `  Options : ${[...optText, '/R:1000000', '/W:30'].join(' ')} \n`;
+    if (bad >= 0) {
+      out(title + `   Source - ${srcPath ? win(srcPath) : ''}\n     Dest - ${dstPath ? win(dstPath) : ''}\n\n    Files : \n` + options.replace('*.* ', '') + `\n${RC_SUM}\n\nERROR : Invalid Parameter #${bad + 1} : "${args[bad]}"\n\n` + RC_USAGE);
+      return 16;
+    }
+    const files = `    Files : ${specs.length ? specs.join('\n\t    ') : '*.*'}\n\t    \n`;
+    if (!dstPath) {
+      out(title + `   Source : ${srcPath ? win(srcPath) : ''}\n     Dest - \n\n` + files + options + `\n${RC_SUM}\n\nERROR : No Destination Directory Specified.\n\n` + RC_USAGE);
+      return 16;
+    }
+    const header = flags.has('/njh') ? '\n' : title + `   Source : ${win(srcPath!)}\n     Dest : ${win(dstPath)}\n\n` + files + options + `\n${RC_SUM}\n\n`;
+    const srcNode = srcPath ? sh.fs.lookup(srcPath) : null;
+    if (!srcNode || srcNode.type !== 'dir') {
+      const t = now;
+      const stamp = `${t.getFullYear()}/${pad2(t.getMonth() + 1)}/${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}:${pad2(t.getSeconds())}`;
+      const why = srcNode ? 'ERROR 267 (0x0000010B) Accessing Source Directory' : 'ERROR 2 (0x00000002) Accessing Source Directory';
+      out(header + `${stamp} ${why} ${win(srcPath!)}\n${srcNode ? 'The directory name is invalid.' : 'The system cannot find the file specified.'}\r\r\n`);
+      return 16;
+    }
+    const pats = (specs.length ? specs : ['*.*']).map((p) => cmdWild(p));
+    const want = (n: string) => pats.some((re) => re.test(n));
+    const sum = { dirs: [0, 0, 0, 0], files: [0, 0, 0, 0], bytes: [0, 0, 0, 0] }; // total, copied, skipped, extras
+    const lines: string[] = [];
+    const sorted = (n: VNode) => [...n.children!.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    const walk = (from: string, to: string, top: boolean) => {
+      const node = sh.fs.lookup(from)!;
+      const kids = sorted(node);
+      const mine = kids.filter((k) => k.type === 'file' && want(k.name));
+      const target = sh.fs.lookup(to);
+      const fresh = !target;
+      if (!top && !flags.has('/e') && !mine.length && !kids.some((k) => k.type === 'dir')) return;
+      sum.dirs[0]++;
+      sum.dirs[fresh ? 1 : 2]++;
+      if (!flags.has('/ndl')) lines.push(fresh ? `\t  New Dir${String(mine.length).padStart(11)}\t${win(from)}` : `\t${String(mine.length).padStart(20)}\t${win(from)}`);
+      if (fresh && !list) sh.fs.mkdir(to, true);
+      // files and folders that are only in the destination
+      if (target && target.type === 'dir') {
+        for (const k of sorted(target)) {
+          if (node.children!.has(k.name) || (k.type === 'file' && !want(k.name))) continue;
+          if (k.type === 'dir' && !flags.has('/s')) continue;
+          if (k.type === 'file') {
+            sum.files[3]++;
+            sum.bytes[3] += sizeOf(k);
+            if (!flags.has('/nfl')) lines.push(`\t  *EXTRA File \t\t${String(sizeOf(k)).padStart(8)}\t${k.name}`);
+          } else {
+            sum.dirs[3]++;
+            if (!flags.has('/ndl')) lines.push(`\t*EXTRA Dir        -1\t${win(childPath(to, k.name))}`);
+          }
+          if (flags.has('/purge') && !list) sh.fs.remove(childPath(to, k.name), true);
+        }
+      }
+      for (const f of mine) {
+        const size = sizeOf(f);
+        const there = fresh ? null : sh.fs.lookup(childPath(to, f.name));
+        sum.files[0]++;
+        sum.bytes[0] += size;
+        let kind = 'New File  ';
+        if (there && there.type === 'file') {
+          if (there.mtime === f.mtime && sizeOf(there) === size) {
+            sum.files[2]++;
+            sum.bytes[2] += size;
+            continue;
+          }
+          kind = there.mtime < f.mtime ? 'Newer     ' : there.mtime > f.mtime ? 'Older     ' : 'Changed   ';
+        }
+        sum.files[1]++;
+        sum.bytes[1] += size;
+        if (!flags.has('/nfl')) lines.push(`\t    ${kind}\t\t${String(size).padStart(8)}\t${f.name}${list || flags.has('/np') ? '' : '\r100%  '}`);
+        if (list) continue;
+        const dest = childPath(to, f.name);
+        sh.fs.writeFile(dest, f.content ?? '');
+        const copy = sh.fs.lookup(dest);
+        if (copy) copy.mtime = f.mtime;
+        if (flags.has('/mov')) sh.fs.remove(childPath(from, f.name));
+      }
+      if (flags.has('/s')) for (const k of kids) if (k.type === 'dir') walk(childPath(from, k.name), childPath(to, k.name), false);
+      if (move && !list && sh.fs.lookup(from)?.children?.size === 0) sh.fs.remove(from);
+    };
+    walk(srcPath!, dstPath, true);
+    let text = header + lines.map((l) => l + '\n').join('');
+    if (!flags.has('/njs')) {
+      const row = (label: string, v: number[], f: (n: number) => string = String) => `${label} :${[v[0], v[1], v[2], 0, 0, v[3]].map((x) => f(x).padStart(10)).join('')}\n`;
+      text +=
+        `\n${RC_SUM}\n\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\n` +
+        row('    Dirs', sum.dirs) +
+        row('   Files', sum.files) +
+        row('   Bytes', sum.bytes, rcBytes) +
+        '   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\n' +
+        `   Ended : ${rcDate(now)}\n\n`;
+    }
+    out(text);
+    // 1: files copied, 2: extra files or folders (real exit codes)
+    return (sum.files[1] ? 1 : 0) | (sum.files[3] || sum.dirs[3] ? 2 : 0);
   },
 });
 

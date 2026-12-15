@@ -5,7 +5,7 @@ import { FsError } from '../shell/vfs';
 import type { Host, ExecRecord } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
 import { parsePs, PsParseError, Stmt, Expr, El, Arg } from './parse';
-import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatAll, typeNameOf, netDate, numStr, propNames } from './values';
+import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatAll, typeNameOf, netDate, numStr, propNames, EnumVal, enumValue, itemStr } from './values';
 import { toInternal, toWin, DriveError, childCI, isHidden, isReadOnlyFolder, wild, hasWild } from './paths';
 import { CMDLETS, ALIASES, CmdletDef, PDef, Bound, EXTERNALS } from './cmdlets';
 
@@ -24,6 +24,8 @@ export class PsError extends Error {
   }
   /** the part of the line the 5.1 marker (~~~) points at; default: the whole command */
   extent?: [number, number];
+  /** the type in CategoryInfo (target:Type); default String */
+  targetType?: string;
   /** 5.1 names binding errors after the cmdlet, not the alias that was typed */
   canonical?: boolean;
 }
@@ -311,6 +313,44 @@ export class PwshShell {
   }
 
   // ---------------------------------------------------------------- errors
+  /**
+   * The two "+" lines of a Windows PowerShell 5.1 error: the source line and the ~ marks.
+   * A line longer than 69 characters is shortened around the error, with "... " before and " ..." after
+   * (the rule of PositionUtilities.VerboseMessage; checked against real 5.1 output).
+   */
+  positionLines(line: string, start: number, errorLength: number): [string, string] {
+    const MAX = 69;
+    let src = line.trimEnd();
+    let before = start;
+    let len = errorLength;
+    let dotsBefore = false;
+    let dotsAfter = false;
+    if (src.length > MAX) {
+      const totalPrefix = before;
+      let prefix = Math.min(totalPrefix, 12);
+      const totalSuffix = Math.max(0, src.length - len - before);
+      let suffix = Math.min(totalSuffix, 8);
+      let cand = prefix + len + suffix;
+      if (cand >= MAX) {
+        if (prefix + len >= MAX) len = MAX - prefix;
+        dotsAfter = true;
+      } else {
+        const free = totalPrefix - prefix;
+        if (free > 0) {
+          prefix += Math.min(free, MAX - cand);
+          cand = prefix + len + suffix;
+        }
+        if (cand < MAX && totalSuffix > 0) suffix += Math.min(totalSuffix, MAX - cand);
+        dotsAfter = suffix < totalSuffix;
+      }
+      dotsBefore = prefix < totalPrefix;
+      src = src.substr(Math.max(before - prefix, 0), MAX);
+      before = Math.min(before, prefix);
+      len = Math.min(len, MAX - before);
+    }
+    return [`+ ${dotsBefore ? '... ' : ''}${src}${dotsAfter ? ' ...' : ''}`, `+ ${' '.repeat(before + (dotsBefore ? 4 : 0))}${'~'.repeat(Math.max(1, len))}`];
+  }
+
   formatError(e: PsError, cmdName: string, ctx: RunCtx, typed?: string): string {
     const text = e.message;
     if (this.ps === '7') {
@@ -323,13 +363,19 @@ export class PwshShell {
     if (e.canonical) typed = undefined;
     const line = ctx.src.split('\n')[0];
     const extent = line.slice(start, end).trimEnd();
+    const cols = this.host.cols?.() ?? this.width;
+    // real 5.1 (120 columns): an indented line breaks after 118 characters and goes on after 3 spaces
+    const hard = (l: string): string[] => {
+      const out = [l.slice(0, cols - 2)];
+      for (let i = cols - 2; i < l.length; i += cols - 5) out.push('   ' + l.slice(i, i + cols - 5));
+      return out;
+    };
     const lines = [
-      ...wrapWords(`${cmdName ? (typed ?? cmdName) + ' : ' : ''}${text}`, (this.host.cols?.() ?? this.width) - 1),
+      ...wrapWords(`${cmdName ? (typed ?? cmdName) + ' : ' : ''}${text}`, cols - 1),
       `At line:1 char:${start + 1}`,
-      `+ ${line}`,
-      `+ ${' '.repeat(start)}${'~'.repeat(Math.max(1, extent.length))}`,
-      `    + CategoryInfo          : ${e.category}: (${e.target}:${e.target ? 'String' : ''}) [${cmdName && e.fqid.includes(',') ? cmdName : ''}], ${e.exception}`,
-      `    + FullyQualifiedErrorId : ${e.fqid}`,
+      ...this.positionLines(line, start, extent.length),
+      ...hard(`    + CategoryInfo          : ${e.category}: (${e.target}:${e.targetType ?? (e.target ? 'String' : '')}) [${cmdName && e.fqid.includes(',') ? cmdName : ''}], ${e.exception}`),
+      ...hard(`    + FullyQualifiedErrorId : ${e.fqid}`),
       ' ',
     ];
     return lines.map((l) => `\x1b[91;40m${l}\x1b[0m`).join('\n') + '\n';
@@ -355,7 +401,7 @@ export class PwshShell {
       );
     }
     return (
-      [`At line:1 char:${pos + 1}`, `+ ${line}`, `+ ${' '.repeat(pos)}~`, e.message, '    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException', `    + FullyQualifiedErrorId : ${e.id}`, ' ']
+      [`At line:1 char:${pos + 1}`, ...this.positionLines(line, pos, 1), e.message, '    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException', `    + FullyQualifiedErrorId : ${e.id}`, ' ']
         .map((l) => `\x1b[91;40m${l}\x1b[0m`)
         .join('\n') + '\n'
     );
@@ -854,7 +900,7 @@ export class PwshShell {
           if (typeof p === 'string') s += p;
           else {
             const v = await this.eval(p, ctx);
-            s += Array.isArray(v) ? v.map(str).join(' ') : str(v);
+            s += Array.isArray(v) ? (v.length === 1 ? str(v[0]) : v.map(itemStr).join(' ')) : str(v);
           }
         }
         return s;
@@ -900,7 +946,7 @@ export class PwshShell {
         if (e.op === 'not') return !truthy([v]);
         if (e.op === 'neg') return -toNum(v);
         if (e.op === 'split') return str(v).trim().split(/\s+/);
-        if (e.op === 'join') return (Array.isArray(v) ? v : [v]).map(str).join('');
+        if (e.op === 'join') return (Array.isArray(v) ? v : [v]).map(itemStr).join('');
         if (e.op === 'bnot') return ~toNum(v);
         return v;
       }
@@ -1033,7 +1079,7 @@ export class PwshShell {
       case 'xor':
         return truthy([l]) !== truthy([r]);
       case 'join':
-        return (Array.isArray(l) ? l : [l]).map(str).join(str(r));
+        return (Array.isArray(l) ? l : [l]).map(itemStr).join(str(r));
       case 'split':
         return str(l).split(new RegExp(str(r), cs ? '' : 'i'));
       case 'replace': {
@@ -1242,6 +1288,7 @@ export function truthy(v: unknown[] | unknown): boolean {
 
 export function toNum(v: unknown, type = 'System.Int32'): number {
   if (typeof v === 'number') return v;
+  if (v instanceof EnumVal) return v.value;
   if (typeof v === 'boolean') return v ? 1 : 0;
   if (v === null || v === undefined) return 0;
   if (Array.isArray(v) && v.length === 1) return toNum(v[0], type);
@@ -1259,6 +1306,12 @@ export function toNum(v: unknown, type = 'System.Int32'): number {
 /** compare like PowerShell: the right side converts to the type of the left side */
 export function cmp(l: unknown, r: unknown, cs = false): number {
   if (l === null || l === undefined) return r === null || r === undefined ? 0 : -1;
+  // an enum compares by number; a name on the right converts to the enum (Status -eq 'Running')
+  if (l instanceof EnumVal) {
+    const b = r instanceof EnumVal ? r.value : typeof r === 'number' ? r : enumValue(l.type, str(r));
+    if (b === undefined) return str(l).localeCompare(str(r));
+    return l.value === b ? 0 : l.value < b ? -1 : 1;
+  }
   if (typeof l === 'number' || l instanceof Date) {
     const a = l instanceof Date ? l.getTime() : l;
     let b: number;
@@ -1388,7 +1441,11 @@ async function callMethod(o: unknown, name: string, args: unknown[], sh: PwshShe
     if (typeof o === 'number' && a.length) return numFormat(o, str(a[0]));
     return str(o);
   }
-  if (n === 'gettype') return new PSObj('System.RuntimeType', { IsPublic: true, IsSerial: true, Name: typeNameOf(o).split('.').pop(), BaseType: typeof o === 'string' ? 'System.Object' : Array.isArray(o) ? 'System.Array' : 'System.ValueType', __table: true });
+  if (n === 'gettype') {
+    const t = new PSObj('System.RuntimeType', { IsPublic: true, IsSerial: true, Name: typeNameOf(o).split('.').pop(), BaseType: typeof o === 'string' ? 'System.Object' : Array.isArray(o) ? 'System.Array' : o instanceof EnumVal ? 'System.Enum' : 'System.ValueType', __table: true });
+    t.hidden = new Map<string, unknown>([['FullName', typeNameOf(o)], ['Namespace', typeNameOf(o).split('.').slice(0, -1).join('.')]]);
+    return t;
+  }
   if (typeof o === 'string') {
     switch (n) {
       case 'toupper':
@@ -1519,10 +1576,12 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
       continue;
     }
     const want = a.param.toLowerCase();
-    const cands = def.params.filter((p) => p.name.toLowerCase() === want || p.aliases?.some((x) => x.toLowerCase() === want));
+    // a parameter may exist in one PowerShell version only (ConvertTo-Csv -UseQuotes: 7)
+    const params = def.params.filter((p) => !p.ps || p.ps === flavor);
+    const cands = params.filter((p) => p.name.toLowerCase() === want || p.aliases?.some((x) => x.toLowerCase() === want));
     let p: PDef | undefined = cands[0];
     if (!p) {
-      const pre = def.params.filter((x) => x.name.toLowerCase().startsWith(want));
+      const pre = params.filter((x) => x.name.toLowerCase().startsWith(want));
       if (pre.length > 1) {
         throw at(new PsError(`Parameter cannot be processed because the parameter name '${a.param}' is ambiguous. Possible matches include: ${pre.map((x) => '-' + x.name).join(' ')}.`, 'InvalidArgument', '', 'ParameterBindingException', `AmbiguousParameter,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`), a.at);
       }

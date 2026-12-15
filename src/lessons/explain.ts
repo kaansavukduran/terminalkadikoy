@@ -390,12 +390,19 @@ export const PS_DICT: Record<string, T> = {
   ping: t('bir bilgisayara ulaşılıp ulaşılmadığını dener (Windows programı)', 'tests if a computer can be reached (a Windows program)'),
   hostname: t('bilgisayarın adını yazar (Windows programı)', 'prints the computer name (a Windows program)'),
   'set-executionpolicy': t('betik çalıştırma kuralını değiştirir', 'changes the rule for running scripts'),
+  'get-service': t('Windows hizmetlerini ve durumlarını listeler', 'lists the Windows services and their status'),
+  'start-service': t('durmuş bir hizmeti başlatır (yönetici gerekir)', 'starts a stopped service (needs an administrator)'),
+  'stop-service': t('çalışan bir hizmeti durdurur (yönetici gerekir)', 'stops a running service (needs an administrator)'),
+  'restart-service': t('bir hizmeti durdurup yeniden başlatır (yönetici gerekir)', 'stops a service and starts it again (needs an administrator)'),
+  'set-service': t('bir hizmetin ayarını değiştirir, örneğin başlangıç türünü (yönetici gerekir)', 'changes a setting of a service, for example its start type (needs an administrator)'),
+  'export-csv': t('nesneleri CSV dosyasına yazar (her özellik bir sütun)', 'writes objects into a CSV file (each property is a column)'),
+  'import-csv': t('CSV dosyasını okur; her satır bir nesne olur', 'reads a CSV file; each row becomes an object'),
 };
 export const PS_ALIAS: Record<string, string> = {
   ls: 'get-childitem', dir: 'get-childitem', gci: 'get-childitem', cd: 'set-location', sl: 'set-location', chdir: 'set-location', pwd: 'get-location', gl: 'get-location', ni: 'new-item', md: 'mkdir',
   cp: 'copy-item', copy: 'copy-item', cpi: 'copy-item', mv: 'move-item', move: 'move-item', mi: 'move-item', rm: 'remove-item', del: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
   ren: 'rename-item', rni: 'rename-item', cat: 'get-content', gc: 'get-content', type: 'get-content', sc: 'set-content', ac: 'add-content', echo: 'write-output', write: 'write-output', sls: 'select-string',
-  where: 'where-object', '?': 'where-object', foreach: 'foreach-object', '%': 'foreach-object', select: 'select-object', sort: 'sort-object', measure: 'measure-object', group: 'group-object', ft: 'format-table', fl: 'format-list', gm: 'get-member',
+  where: 'where-object', '?': 'where-object', foreach: 'foreach-object', '%': 'foreach-object', select: 'select-object', sort: 'sort-object', measure: 'measure-object', group: 'group-object', ft: 'format-table', fl: 'format-list', gm: 'get-member', gsv: 'get-service', sasv: 'start-service', spsv: 'stop-service', epcsv: 'export-csv', ipcsv: 'import-csv',
   man: 'help', gcm: 'get-command', ps: 'get-process', gps: 'get-process', kill: 'stop-process', spps: 'stop-process', cls: 'clear-host', clear: 'clear-host', gi: 'get-item', iwr: 'invoke-webrequest', gal: 'get-alias', sal: 'set-alias', h: 'get-history', history: 'get-history', ghy: 'get-history', gu: 'get-unique', saps: 'start-process', start: 'start-process',
 };
 // parameters: one meaning for each name, whatever the cmdlet
@@ -608,7 +615,7 @@ export const CMD_DICT: Record<string, CmdCmd> = {
   rmdir: { d: t('klasör siler', 'removes a folder'), s: { '/s': t('içindekilerle birlikte siler', 'removes it with its contents'), '/q': t('sormaz', 'does not ask') } },
   copy: { d: t('dosya kopyalar: önce kaynak, sonra hedef', 'copies files: first the source, then the target'), s: { '/y': t('üzerine yazmadan önce sormaz', 'does not ask before it overwrites'), '/-y': t('üzerine yazmadan önce sorar', 'asks before it overwrites') } },
   xcopy: { d: t('dosya ve klasör ağacı kopyalar', 'copies files and folder trees'), s: { '/s': t('alt klasörleri de kopyalar', 'also copies the subfolders'), '/e': t('boş alt klasörleri de kopyalar', 'also copies empty subfolders'), '/i': t('hedefi klasör sayar', 'takes the target as a folder') } },
-  robocopy: { d: t('klasörleri güvenli kopyalar ve eşler', 'copies and mirrors folders safely') },
+  robocopy: { d: t('klasörleri güvenli kopyalar ve eşler: önce kaynak, sonra hedef klasör; dosya adları en sonda', 'copies and mirrors folders safely: first the source, then the target folder; file names come last'), s: { '/s': t('boş olmayan alt klasörleri de kopyalar', 'also copies the subfolders that are not empty'), '/e': t('boş alt klasörleri de kopyalar', 'also copies empty subfolders'), '/mir': t('hedefi kaynağın aynısı yapar; kaynakta olmayanı hedeften SİLER', 'makes the target the same as the source; DELETES what is not in the source'), '/purge': t('kaynakta olmayan dosyaları hedeften siler', 'deletes the files from the target that are not in the source'), '/mov': t('dosyaları taşır (kopyalar, sonra kaynaktan siler)', 'moves the files (copies, then deletes them from the source)'), '/move': t('dosyaları ve klasörleri taşır', 'moves the files and the folders'), '/l': t('yalnız listeler; hiçbir şeyi kopyalamaz (deneme)', 'only lists; copies nothing (a dry run)'), '/np': t('yüzde ilerlemesini yazmaz', 'does not print the percent progress'), '/njh': t('baştaki başlığı yazmaz', 'does not print the header'), '/njs': t('sondaki özeti yazmaz', 'does not print the summary'), '/nfl': t('dosya adlarını yazmaz', 'does not print the file names'), '/ndl': t('klasör adlarını yazmaz', 'does not print the folder names') } },
   move: { d: t('taşır veya adını değiştirir', 'moves or renames'), s: { '/y': t('üzerine yazmadan önce sormaz', 'does not ask before it overwrites') } },
   ren: { d: t('adını değiştirir', 'renames') },
   rename: { d: t('adını değiştirir', 'renames') },
