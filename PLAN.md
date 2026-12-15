@@ -585,3 +585,56 @@ Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
 | macOS Terminal kullanıcı kılavuzu | https://support.apple.com/guide/terminal/welcome/mac | Resmî | ders yazımında okunacak |
 
 "Ders yazımında okunacak" satırları bu planda okunmadı. İlgili faz başlamadan önce okunur.
+
+---
+
+## 14. Eksik analizi ve plan (v1.40 sonrası) · 2026-12-15
+
+Kaan'ın sorusu: "Ne kaldı? İstenen her şey var mı? Hiçbir eksik olmasın, her şey doğru olsun."
+Yöntem: ilk istek ve bu planın bölüm 1, 2, 5, 8 ve 9'u, kodun gerçek durumuyla ölçülerek karşılaştırıldı.
+
+### 14.1 İlk istek: karşılandı mı?
+
+| İstek | Durum | Kanıt |
+|---|---|---|
+| Terminali öğreten, etkileşimli web uygulaması | VAR | 15 yol, 446 ders (Linux 61, macOS 50, Windows 24, cmd 22 …) |
+| Gerçek terminal görünümü | VAR | 25'ten çok pencere profili (`src/term/profiles.ts`) |
+| GitHub Pages'te çalışır | VAR | `pages.yml`, canlı site |
+| Bütün işletim sistemlerinin terminalleri (bash, zsh, PowerShell, cmd, fish …) | VAR | bash, zsh, sh, fish, Nushell, PowerShell 7 ve 5.1, cmd, WSL, Git Bash, Arch, Fedora, Alpine, FreeBSD sh, tcsh, OpenBSD ksh |
+| Kullanıcı başta ne öğreneceğini seçer | VAR | Başlangıç seçimi; v1.39'dan beri bilgisayara göre süzülü |
+
+### 14.2 Ölçümle bulunan eksikler
+
+| No | Eksik | Ölçüm | Önem |
+|---|---|---|---|
+| E1 | Gerçekte var olan komutlar "bulunamadı" diyor (bölüm 9.6'ya aykırı: yanlış öğretir) | zsh `setopt` (zsh'in kendi komutu); macOS `defaults`, `mdfind`, `caffeinate`; PowerShell `Export-Csv`, `Get-Service`, `winget`; cmd `robocopy`, `chkdsk`; bash `ip`, `systemctl`, `crontab` | En yüksek |
+| E2 | Hata: `xargs` seçenekleri okumuyor | `echo a b \| xargs -n1 echo` → "-n1: command not found" | En yüksek |
+| E3 | Başarı ölçütü (bölüm 1) karşılanmıyor: her modülün sonunda ipucusuz bağımsız görev yok | Her yolda yalnız 2 bağımsız görev dersi. Linux: 26 modülün 24'ünde yok | Yüksek |
+| E4 | Planlanan komutların 29'u derslerde yok | Linux: apropos, locate, chown, umask, xargs, while, jq, cron. macOS: setopt, defaults, mdfind, caffeinate, /Applications, ~/Library. PowerShell: ForEach-Object, Export-Csv, ConvertTo-Json, @{} @(), Get-Service, foreach, function, winget. cmd: robocopy, dir /s, more, goto, call | Yüksek |
+| E5 | Kısa yollar: yeni başlayan için yetmez | FreeBSD 6, tcsh 6, OpenBSD 5, Alpine 5, Git Bash 8 ders. sh, fish, Nushell 13–14 ders ve temel komutları bildiğini varsayar | Yüksek |
+| E6 | Bölüm 5.5 eksik: güvenlik modülü yok; yol sonu seviye testi yok | Derslerde `rm -rf` tehlikesi yok; seviye testi yalnız başlangıçta | Orta |
+| E7 | Bölüm 8 eksik: gerçek çıktıyla karşılaştırma yalnız bash, sh, fish ve Windows için | zsh/macOS (macos-latest), Arch, Fedora, Alpine (Docker) yok. Nushell, FreeBSD, OpenBSD belgeye dayalı | Orta |
+| E8 | Kaan'ın açık istekleri | `sleep 3` dersi anlaşılmadı; bir adım erken yazılan komut sayılmıyor; karşılamada terminal penceresi seçimi yok | Orta |
+| E9 | Tepkisiz eylem testi her ekranı kapsamıyor | Laboratuvar, ayarlar, tekrar, serbest pratik, karşılama, defter denenmedi | Orta |
+
+### 14.3 Sürüm planı (önem sırasıyla)
+
+Her sürüm aynı kapıdan geçer: birim testleri, 16 yollu e2e (0 hata), tepkisiz eylem testi (0), axe (0), canlı doğrulama.
+
+| Sürüm | İçerik | Kabul ölçütü |
+|---|---|---|
+| v1.40 Doğruluk | E1 + E2. Gerçekte var olan ama simülatörde olmayan her komut, kendi dilinde dürüst bir not verir ("Bu komut gerçek sistemde var; simülatörde henüz yok"), sahte "bulunamadı" vermez. `xargs` seçenekleri. `setopt`/`unsetopt` zsh komutu | Her işletim sistemi için gerçek komut listesi testi: hiçbiri "not found" vermez; `xargs -n`, `-I`, `-0` gerçek bash ile aynı |
+| v1.41 Kaan'ın istekleri | E8: `sleep` dersi metni (çıktı yok, istem 3 saniye yok); açıklama adımında bir sonraki komutu yazınca adım sayılır; karşılamada işletim sistemine göre terminal penceresi seçimi | Tarayıcı testi: erken komut sayılır; her bilgisayarda yalnız kendi pencereleri |
+| v1.42 Eksik komutlar 1 (motor) | E4'ün motor tarafı: `locate`, `jq`, `crontab`, `chown` (sudo ile), macOS `defaults`/`mdfind`/`caffeinate`, PowerShell `Export-Csv`/`Import-Csv`/`Get-Service`/`winget`, cmd `robocopy`/`more`/`goto`/`call` | Her komut için birim testi; bash/sh/fish/Windows için gerçek çıktı karşılaştırması |
+| v1.43 Eksik komutlar 2 (dersler) | E4'ün ders tarafı: 29 komutun her biri bir derste | Planlanan komut listesi testi: eksik 0 |
+| v1.44 Bağımsız görev her modülde | E3: her modülün sonunda ipucusuz görev (önce Linux, macOS, Windows, cmd) | Test: her modülde en az bir bağımsız görev; çözümler sırayla çalışır |
+| v1.45 Kısa yollar | E5: FreeBSD, OpenBSD, Alpine, Git Bash, tcsh yollarına uygun temel modüller; sh, fish, Nushell için "önce temel" önerisi | Her yolda temel modüller; her dersin çözümü o motorda çalışır |
+| v1.46 Güvenlik ve yol sonu sınavı | E6 | Güvenlik modülü 4 yolda; yol sonu sınavı sonucu gösterir |
+| v1.47 Gerçek çıktı karşılaştırması | E7: macos-latest üzerinde zsh ve BSD araçları; Docker ile Arch, Fedora, Alpine | Karşılaştırma CI'da yeşil. Dış ikili dosya çalıştırmak izin gerektirirse durur ve Kaan'a sorulur |
+| v1.48 Tam ekran denetimi | E9: tepkisiz eylem testi bütün ekranlarda | Bütün ekranlarda 0 |
+
+### 14.4 Sınırlar (dürüst)
+
+1. Gerçek Windows ve macOS tarayıcıda çalıştırılamaz (lisans). Bunlar simülasyon olarak kalır.
+2. Nushell'in gerçek çıktısı ile karşılaştırma için Kaan'ın izni gerekir (indirilen ikili dosya). Bu izin şimdiye kadar verilmedi.
+3. "Bütün komutlar" mümkün değildir (bölüm 2.3). Hedef: planlanan katmanlar tam, geri kalanı dürüst not.
