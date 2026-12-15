@@ -369,6 +369,18 @@
     "robocopy Documents bak /MOV /NJH /NJS & dir /b Documents",
     "robocopy Documents bak /XYZ",
     "robocopy Documents bak /E /NJH /NJS /NP & dir /s /b bak",
-    "robocopy Documents bak nofile.txt /NJH"
+    "robocopy Documents bak nofile.txt /NJH",
+    "robocopy /?",
+    "help robocopy",
+    "robocopy Documents bak *.txt *.md /S /NJH",
+    "md bak\\old & robocopy Documents bak /MIR /NJH",
+    "md bak\\old & robocopy Documents bak /E /NJH",
+    "robocopy Documents bak /E >nul & echo changed>> Documents\\notes.txt & robocopy Documents bak /E /NJH",
+    "robocopy Documents bak /MOVE /S /NJH /NJS & dir /b",
+    "robocopy Documents bak /NP /S",
+    "robocopy Documents bak /PURGE /NJH /NJS",
+    "robocopy Documents\\todo.txt bak",
+    "robocopy Documents bak /E /XYZ /L",
+    "robocopy Documents bak /NJS & echo %errorlevel%"
   ]
 }
