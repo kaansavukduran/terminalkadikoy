@@ -19,6 +19,8 @@ function New-Home($dir) {
   foreach ($k in $files.Keys) { [IO.File]::WriteAllText((Join-Path $dir $k), $files[$k], (New-Object Text.UTF8Encoding $false)) }
   Get-ChildItem $dir -Recurse | ForEach-Object { $_.LastWriteTime = $stamp }
   (Get-Item $dir).LastWriteTime = $stamp
+  # the parent folder is the '..' line of dir
+  (Get-Item $root).LastWriteTime = $stamp
 }
 function Run($exe, $argv, $dir) {
   $psi = New-Object Diagnostics.ProcessStartInfo $exe
@@ -55,7 +57,7 @@ foreach ($c in $cases.cmd) {
   $r = Run 'cmd.exe' @('/d', '/c', $c) $dir
   $results += [pscustomobject]@{ shell = 'cmd'; cmd = $c; dir = $dir; out = $r.out; err = $r.err; code = $r.code }
 }
-$info = [pscustomobject]@{ pwsh = (& pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'); winps = (& powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'); os = [Environment]::OSVersion.VersionString; user = $env:USERNAME; computer = $env:COMPUTERNAME }
+$info = [pscustomobject]@{ pwsh = (& pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'); winps = (& powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'); os = [Environment]::OSVersion.VersionString; user = $env:USERNAME; computer = $env:COMPUTERNAME; date = (Get-Date -Format 'yyyy-MM-dd') }
 New-Item -ItemType Directory out -Force | Out-Null
 [pscustomobject]@{ info = $info; results = $results } | ConvertTo-Json -Depth 4 | Set-Content out/win-parity.json -Encoding utf8
 Write-Output "cases: $($results.Count)"
