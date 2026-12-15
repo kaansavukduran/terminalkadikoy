@@ -4,7 +4,7 @@
     "winps": "5.1.26100.33822",
     "os": "Microsoft Windows NT 10.0.26100.0",
     "user": "runneradmin",
-    "computer": "runnervmadfh8"
+    "computer": "runnervm97w80"
   },
   "results": [
     {
@@ -267,7 +267,7 @@
       "shell": "7",
       "cmd": "New-Item -Name a.txt -ItemType File",
       "dir": "C:\\tk\\33",
-      "out": "\r\n    Directory: C:\\tk\\33\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  9:12 AM              0 a.txt\r\n\r\n",
+      "out": "\r\n    Directory: C:\\tk\\33\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---          12/15/2026  6:17 PM              0 a.txt\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -275,7 +275,7 @@
       "shell": "5",
       "cmd": "New-Item -Name a.txt -ItemType File",
       "dir": "C:\\tk\\34",
-      "out": "\r\n\r\n    Directory: C:\\tk\\34\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   9:12 AM              0 a.txt                                                                \r\n\r\n\r\n",
+      "out": "\r\n\r\n    Directory: C:\\tk\\34\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----        12/15/2026   6:17 PM              0 a.txt                                                                \r\n\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -283,7 +283,7 @@
       "shell": "7",
       "cmd": "New-Item -Name d -ItemType Directory",
       "dir": "C:\\tk\\35",
-      "out": "\r\n    Directory: C:\\tk\\35\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  9:12 AM                d\r\n\r\n",
+      "out": "\r\n    Directory: C:\\tk\\35\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----          12/15/2026  6:17 PM                d\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -291,7 +291,7 @@
       "shell": "5",
       "cmd": "New-Item -Name d -ItemType Directory",
       "dir": "C:\\tk\\36",
-      "out": "\r\n\r\n    Directory: C:\\tk\\36\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   9:12 AM                d                                                                    \r\n\r\n\r\n",
+      "out": "\r\n\r\n    Directory: C:\\tk\\36\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----        12/15/2026   6:17 PM                d                                                                    \r\n\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -827,7 +827,7 @@
       "shell": "7",
       "cmd": "@{a=1; b='x'}",
       "dir": "C:\\tk\\103",
-      "out": "\r\nName                           Value\r\n----                           -----\r\nb                              x\r\na                              1\r\n\r\n",
+      "out": "\r\nName                           Value\r\n----                           -----\r\na                              1\r\nb                              x\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -1128,25 +1128,281 @@
       "code": 0
     },
     {
+      "shell": "7",
+      "cmd": "[pscustomobject]@{Ad='Kaan';Yas=20} | ConvertTo-Csv",
+      "dir": "C:\\tk\\141",
+      "out": "\"Ad\",\"Yas\"\r\n\"Kaan\",\"20\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "[pscustomobject]@{Ad='Kaan';Yas=20} | ConvertTo-Csv",
+      "dir": "C:\\tk\\142",
+      "out": "#TYPE System.Management.Automation.PSCustomObject\r\n\"Ad\",\"Yas\"\r\n\"Kaan\",\"20\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "[pscustomobject]@{Ad='Kaan';Yas=20} | ConvertTo-Csv -NoTypeInformation",
+      "dir": "C:\\tk\\143",
+      "out": "\"Ad\",\"Yas\"\r\n\"Kaan\",\"20\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "[pscustomobject]@{Ad='Kaan';Yas=20} | ConvertTo-Csv -NoTypeInformation",
+      "dir": "C:\\tk\\144",
+      "out": "\"Ad\",\"Yas\"\r\n\"Kaan\",\"20\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "[pscustomobject]@{A=1} | ConvertTo-Csv -Delimiter ';'",
+      "dir": "C:\\tk\\145",
+      "out": "\"A\"\r\n\"1\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "[pscustomobject]@{A=1} | ConvertTo-Csv -Delimiter ';'",
+      "dir": "C:\\tk\\146",
+      "out": "#TYPE System.Management.Automation.PSCustomObject\r\n\"A\"\r\n\"1\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents -File | Select-Object Name,Length | ConvertTo-Csv",
+      "dir": "C:\\tk\\147",
+      "out": "\"Name\",\"Length\"\r\n\"notes.txt\",\"63\"\r\n\"todo.txt\",\"74\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents -File | Select-Object Name,Length | ConvertTo-Csv",
+      "dir": "C:\\tk\\148",
+      "out": "#TYPE Selected.System.IO.FileInfo\r\n\"Name\",\"Length\"\r\n\"notes.txt\",\"63\"\r\n\"todo.txt\",\"74\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "@([pscustomobject]@{A=1;B='x,y'},[pscustomobject]@{A=2;B='q\"z'}) | Export-Csv t.csv; Get-Content t.csv",
+      "dir": "C:\\tk\\149",
+      "out": "\"A\",\"B\"\r\n\"1\",\"x,y\"\r\n\"2\",\"q\"\"z\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "@([pscustomobject]@{A=1;B='x,y'},[pscustomobject]@{A=2;B='q\"z'}) | Export-Csv t.csv; Get-Content t.csv",
+      "dir": "C:\\tk\\150",
+      "out": "#TYPE System.Management.Automation.PSCustomObject\r\n\"A\",\"B\"\r\n\"1\",\"x,y\"\r\n\"2\",\"q\"\"z\"\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7},[pscustomobject]@{Ad='Can';Puan=9}) | Export-Csv p.csv; Import-Csv p.csv",
+      "dir": "C:\\tk\\151",
+      "out": "\r\nAd  Puan\r\n--  ----\r\nAli 7\r\nCan 9\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7},[pscustomobject]@{Ad='Can';Puan=9}) | Export-Csv p.csv; Import-Csv p.csv",
+      "dir": "C:\\tk\\152",
+      "out": "\r\nAd  Puan\r\n--  ----\r\nAli 7   \r\nCan 9   \r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7},[pscustomobject]@{Ad='Can';Puan=9}) | Export-Csv p.csv; Import-Csv p.csv | Where-Object Puan -gt 8",
+      "dir": "C:\\tk\\153",
+      "out": "\r\nAd  Puan\r\n--  ----\r\nCan 9\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7},[pscustomobject]@{Ad='Can';Puan=9}) | Export-Csv p.csv; Import-Csv p.csv | Where-Object Puan -gt 8",
+      "dir": "C:\\tk\\154",
+      "out": "\r\nAd  Puan\r\n--  ----\r\nCan 9   \r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7}) | Export-Csv p.csv; (Import-Csv p.csv).Puan.GetType().Name",
+      "dir": "C:\\tk\\155",
+      "out": "String\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "@([pscustomobject]@{Ad='Ali';Puan=7}) | Export-Csv p.csv; (Import-Csv p.csv).Puan.GetType().Name",
+      "dir": "C:\\tk\\156",
+      "out": "String\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "\"A,B`n1,2`n3,4\" | ConvertFrom-Csv",
+      "dir": "C:\\tk\\157",
+      "out": "\r\nA B\r\n- -\r\n1 2\r\n3 4\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"A,B`n1,2`n3,4\" | ConvertFrom-Csv",
+      "dir": "C:\\tk\\158",
+      "out": "\r\nA B\r\n- -\r\n1 2\r\n3 4\r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Import-Csv nope.csv",
+      "dir": "C:\\tk\\159",
+      "out": "",
+      "err": "Import-Csv: Could not find file 'C:\\tk\\159\\nope.csv'.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Import-Csv nope.csv",
+      "dir": "C:\\tk\\160",
+      "out": "",
+      "err": "Import-Csv : Could not find file 'C:\\tk\\160\\nope.csv'.\r\nAt line:1 char:1\r\n+ Import-Csv nope.csv\r\n+ ~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OpenError: (:) [Import-Csv], FileNotFoundException\r\n    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.ImportCsvCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Export-Csv",
+      "dir": "C:\\tk\\161",
+      "out": "",
+      "err": "Export-Csv: Cannot process command because of one or more missing mandatory parameters: InputObject.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Export-Csv",
+      "dir": "C:\\tk\\162",
+      "out": "",
+      "err": "Export-Csv : Cannot process command because of one or more missing mandatory parameters: InputObject.\r\nAt line:1 char:1\r\n+ Export-Csv\r\n+ ~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Export-Csv], ParameterBindingException\r\n    + FullyQualifiedErrorId : MissingMandatoryParameter,Microsoft.PowerShell.Commands.ExportCsvCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Process | Select-Object -First 1 | Export-Csv x.csv; (Get-Content x.csv).Count -gt 1",
+      "dir": "C:\\tk\\163",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Process | Select-Object -First 1 | Export-Csv x.csv; (Get-Content x.csv).Count -gt 1",
+      "dir": "C:\\tk\\164",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Service nope",
+      "dir": "C:\\tk\\165",
+      "out": "",
+      "err": "Get-Service: Cannot find any service with service name 'nope'.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Service nope",
+      "dir": "C:\\tk\\166",
+      "out": "",
+      "err": "Get-Service : Cannot find any service with service name 'nope'.\r\nAt line:1 char:1\r\n+ Get-Service nope\r\n+ ~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (nope:String) [Get-Service], ServiceCommandException\r\n    + FullyQualifiedErrorId : NoServiceFoundForGivenName,Microsoft.PowerShell.Commands.GetServiceCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Service wuauserv",
+      "dir": "C:\\tk\\167",
+      "out": "\r\nStatus   Name               DisplayName\r\n------   ----               -----------\r\nRunning  wuauserv           Windows Update\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Service wuauserv",
+      "dir": "C:\\tk\\168",
+      "out": "\r\nStatus   Name               DisplayName                           \r\n------   ----               -----------                           \r\nRunning  wuauserv           Windows Update                        \r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "(Get-Service).Count -gt 50",
+      "dir": "C:\\tk\\169",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "(Get-Service).Count -gt 50",
+      "dir": "C:\\tk\\170",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Service | Select-Object -First 3",
+      "dir": "C:\\tk\\171",
+      "out": "\r\nStatus   Name               DisplayName\r\n------   ----               -----------\r\nStopped  ALG                Application Layer Gateway Service\r\nStopped  Apache             Apache\r\nRunning  AppHostSvc         Application Host Helper Service\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Service | Select-Object -First 3",
+      "dir": "C:\\tk\\172",
+      "out": "\r\nStatus   Name               DisplayName                           \r\n------   ----               -----------                           \r\nStopped  ALG                Application Layer Gateway Service     \r\nStopped  Apache             Apache                                \r\nRunning  AppHostSvc         Application Host Helper Service       \r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
       "shell": "cmd",
       "cmd": "dir",
-      "dir": "C:\\tk\\141",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\141\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,720,312,832 bytes free\r\n",
+      "dir": "C:\\tk\\173",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\173\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/15/2026  06:17 PM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,272,779,264 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir Documents",
-      "dir": "C:\\tk\\142",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\142\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  31,720,308,736 bytes free\r\n",
+      "dir": "C:\\tk\\174",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\174\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  28,272,775,168 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /b Documents",
-      "dir": "C:\\tk\\143",
+      "dir": "C:\\tk\\175",
       "out": "notes.txt\r\nprojects\r\ntodo.txt\r\n",
       "err": "",
       "code": 0
@@ -1154,31 +1410,31 @@
     {
       "shell": "cmd",
       "cmd": "dir /w",
-      "dir": "C:\\tk\\144",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\144\r\n\r\n[.]         [..]        [Desktop]   [Documents] [Downloads] [Music]\r\n[Pictures]  [Videos]    \r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,720,300,544 bytes free\r\n",
+      "dir": "C:\\tk\\176",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\176\r\n\r\n[.]         [..]        [Desktop]   [Documents] [Downloads] [Music]\r\n[Pictures]  [Videos]    \r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,272,766,976 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir nope",
-      "dir": "C:\\tk\\145",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\145\r\n\r\n",
+      "dir": "C:\\tk\\177",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\177\r\n\r\n",
       "err": "File Not Found\r\n",
       "code": 1
     },
     {
       "shell": "cmd",
       "cmd": "cd",
-      "dir": "C:\\tk\\146",
-      "out": "C:\\tk\\146\r\n",
+      "dir": "C:\\tk\\178",
+      "out": "C:\\tk\\178\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "cd Documents",
-      "dir": "C:\\tk\\147",
+      "dir": "C:\\tk\\179",
       "out": "",
       "err": "",
       "code": 0
@@ -1186,7 +1442,7 @@
     {
       "shell": "cmd",
       "cmd": "cd nope",
-      "dir": "C:\\tk\\148",
+      "dir": "C:\\tk\\180",
       "out": "",
       "err": "The system cannot find the path specified.\r\n",
       "code": 1
@@ -1194,7 +1450,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt",
-      "dir": "C:\\tk\\149",
+      "dir": "C:\\tk\\181",
       "out": "Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\n",
       "err": "",
       "code": 0
@@ -1202,7 +1458,7 @@
     {
       "shell": "cmd",
       "cmd": "type nope.txt",
-      "dir": "C:\\tk\\150",
+      "dir": "C:\\tk\\182",
       "out": "",
       "err": "The system cannot find the file specified.\r\n",
       "code": 1
@@ -1210,7 +1466,7 @@
     {
       "shell": "cmd",
       "cmd": "foo",
-      "dir": "C:\\tk\\151",
+      "dir": "C:\\tk\\183",
       "out": "",
       "err": "'foo' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n",
       "code": 1
@@ -1218,7 +1474,7 @@
     {
       "shell": "cmd",
       "cmd": "echo Hello",
-      "dir": "C:\\tk\\152",
+      "dir": "C:\\tk\\184",
       "out": "Hello\r\n",
       "err": "",
       "code": 0
@@ -1226,7 +1482,7 @@
     {
       "shell": "cmd",
       "cmd": "echo %USERNAME%",
-      "dir": "C:\\tk\\153",
+      "dir": "C:\\tk\\185",
       "out": "runneradmin\r\n",
       "err": "",
       "code": 0
@@ -1234,7 +1490,7 @@
     {
       "shell": "cmd",
       "cmd": "echo %NOPE%",
-      "dir": "C:\\tk\\154",
+      "dir": "C:\\tk\\186",
       "out": "%NOPE%\r\n",
       "err": "",
       "code": 0
@@ -1242,7 +1498,7 @@
     {
       "shell": "cmd",
       "cmd": "set NAME=Kaan & echo %NAME%",
-      "dir": "C:\\tk\\155",
+      "dir": "C:\\tk\\187",
       "out": "%NAME%\r\n",
       "err": "",
       "code": 0
@@ -1250,7 +1506,7 @@
     {
       "shell": "cmd",
       "cmd": "mkdir yeni",
-      "dir": "C:\\tk\\156",
+      "dir": "C:\\tk\\188",
       "out": "",
       "err": "",
       "code": 0
@@ -1258,7 +1514,7 @@
     {
       "shell": "cmd",
       "cmd": "mkdir Documents",
-      "dir": "C:\\tk\\157",
+      "dir": "C:\\tk\\189",
       "out": "",
       "err": "A subdirectory or file Documents already exists.\r\n",
       "code": 1
@@ -1266,7 +1522,7 @@
     {
       "shell": "cmd",
       "cmd": "md a\\b\\c",
-      "dir": "C:\\tk\\158",
+      "dir": "C:\\tk\\190",
       "out": "",
       "err": "",
       "code": 0
@@ -1274,7 +1530,7 @@
     {
       "shell": "cmd",
       "cmd": "copy Documents\\notes.txt n.txt",
-      "dir": "C:\\tk\\159",
+      "dir": "C:\\tk\\191",
       "out": "        1 file(s) copied.\r\n",
       "err": "",
       "code": 0
@@ -1282,7 +1538,7 @@
     {
       "shell": "cmd",
       "cmd": "copy nope.txt x.txt",
-      "dir": "C:\\tk\\160",
+      "dir": "C:\\tk\\192",
       "out": "The system cannot find the file specified.\r\n",
       "err": "",
       "code": 1
@@ -1290,7 +1546,7 @@
     {
       "shell": "cmd",
       "cmd": "move Documents\\todo.txt t.txt",
-      "dir": "C:\\tk\\161",
+      "dir": "C:\\tk\\193",
       "out": "        1 file(s) moved.\r\n",
       "err": "",
       "code": 0
@@ -1298,7 +1554,7 @@
     {
       "shell": "cmd",
       "cmd": "ren Documents\\notes.txt notlar.txt",
-      "dir": "C:\\tk\\162",
+      "dir": "C:\\tk\\194",
       "out": "",
       "err": "",
       "code": 0
@@ -1306,15 +1562,15 @@
     {
       "shell": "cmd",
       "cmd": "del nope.txt",
-      "dir": "C:\\tk\\163",
+      "dir": "C:\\tk\\195",
       "out": "",
-      "err": "Could Not Find C:\\tk\\163\\nope.txt\r\n",
+      "err": "Could Not Find C:\\tk\\195\\nope.txt\r\n",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "rmdir Documents",
-      "dir": "C:\\tk\\164",
+      "dir": "C:\\tk\\196",
       "out": "",
       "err": "The directory is not empty.\r\n",
       "code": 145
@@ -1322,7 +1578,7 @@
     {
       "shell": "cmd",
       "cmd": "rmdir /s /q Documents",
-      "dir": "C:\\tk\\165",
+      "dir": "C:\\tk\\197",
       "out": "",
       "err": "",
       "code": 0
@@ -1330,7 +1586,7 @@
     {
       "shell": "cmd",
       "cmd": "ver",
-      "dir": "C:\\tk\\166",
+      "dir": "C:\\tk\\198",
       "out": "\r\nMicrosoft Windows [Version 10.0.26100.33828]\r\n",
       "err": "",
       "code": 0
@@ -1338,23 +1594,23 @@
     {
       "shell": "cmd",
       "cmd": "whoami",
-      "dir": "C:\\tk\\167",
-      "out": "runnervmadfh8\\runneradmin\r\n",
+      "dir": "C:\\tk\\199",
+      "out": "runnervm97w80\\runneradmin\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "hostname",
-      "dir": "C:\\tk\\168",
-      "out": "runnervmadfh8\r\n",
+      "dir": "C:\\tk\\200",
+      "out": "runnervm97w80\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "echo off",
-      "dir": "C:\\tk\\169",
+      "dir": "C:\\tk\\201",
       "out": "",
       "err": "",
       "code": 0
@@ -1362,7 +1618,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt | find \"bread\"",
-      "dir": "C:\\tk\\170",
+      "dir": "C:\\tk\\202",
       "out": "",
       "err": "Access denied - \\\r\n",
       "code": 1
@@ -1370,7 +1626,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt | findstr /i BREAD",
-      "dir": "C:\\tk\\171",
+      "dir": "C:\\tk\\203",
       "out": "Buy bread\r\n",
       "err": "",
       "code": 0
@@ -1378,7 +1634,7 @@
     {
       "shell": "cmd",
       "cmd": "find \"bread\" Documents\\notes.txt",
-      "dir": "C:\\tk\\172",
+      "dir": "C:\\tk\\204",
       "out": "\r\n---------- DOCUMENTS\\NOTES.TXT\r\n",
       "err": "Access denied - \\\r\n",
       "code": 1
@@ -1386,7 +1642,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr bread Documents\\*.txt",
-      "dir": "C:\\tk\\173",
+      "dir": "C:\\tk\\205",
       "out": "Documents\\notes.txt:Buy bread\r\n",
       "err": "",
       "code": 0
@@ -1394,15 +1650,15 @@
     {
       "shell": "cmd",
       "cmd": "dir | sort",
-      "dir": "C:\\tk\\174",
-      "out": "\r\n\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,641,088 bytes free\r\n Directory of C:\\tk\\174\r\n Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n",
+      "dir": "C:\\tk\\206",
+      "out": "\r\n\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,272,111,616 bytes free\r\n Directory of C:\\tk\\206\r\n Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/15/2026  06:17 PM    <DIR>          ..\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "echo hi > a.txt & type a.txt",
-      "dir": "C:\\tk\\175",
+      "dir": "C:\\tk\\207",
       "out": "hi  \r\n",
       "err": "",
       "code": 0
@@ -1410,7 +1666,7 @@
     {
       "shell": "cmd",
       "cmd": "echo hi >> a.txt & echo yo >> a.txt & type a.txt",
-      "dir": "C:\\tk\\176",
+      "dir": "C:\\tk\\208",
       "out": "hi  \r\nyo  \r\n",
       "err": "",
       "code": 0
@@ -1418,7 +1674,7 @@
     {
       "shell": "cmd",
       "cmd": "tree",
-      "dir": "C:\\tk\\177",
+      "dir": "C:\\tk\\209",
       "out": "Folder PATH listing for volume Windows\r\nVolume serial number is 4CDA-EECE\r\nC:.\r\n+---Desktop\r\n+---Documents\r\n�   +---projects\r\n+---Downloads\r\n+---Music\r\n+---Pictures\r\n+---Videos\r\n",
       "err": "",
       "code": 0
@@ -1426,7 +1682,7 @@
     {
       "shell": "cmd",
       "cmd": "tree /f",
-      "dir": "C:\\tk\\178",
+      "dir": "C:\\tk\\210",
       "out": "Folder PATH listing for volume Windows\r\nVolume serial number is 4CDA-EECE\r\nC:.\r\n+---Desktop\r\n+---Documents\r\n�   �   notes.txt\r\n�   �   todo.txt\r\n�   �   \r\n�   +---projects\r\n�           README.md\r\n�           \r\n+---Downloads\r\n�       photo.jpg\r\n�       \r\n+---Music\r\n�       playlist.txt\r\n�       \r\n+---Pictures\r\n+---Videos\r\n",
       "err": "",
       "code": 0
@@ -1434,7 +1690,7 @@
     {
       "shell": "cmd",
       "cmd": "where notepad",
-      "dir": "C:\\tk\\179",
+      "dir": "C:\\tk\\211",
       "out": "C:\\Windows\\System32\\notepad.exe\r\nC:\\Windows\\notepad.exe\r\nC:\\Program Files\\Git\\usr\\bin\\notepad\r\n",
       "err": "",
       "code": 0
@@ -1442,7 +1698,7 @@
     {
       "shell": "cmd",
       "cmd": "help dir",
-      "dir": "C:\\tk\\180",
+      "dir": "C:\\tk\\212",
       "out": "Displays a list of files and subdirectories in a directory.\r\n\r\nDIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]\r\n  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]\r\n\r\n  [drive:][path][filename]\r\n              Specifies drive, directory, and/or files to list.\r\n\r\n  /A          Displays files with specified attributes.\r\n  attributes   D  Directories                R  Read-only files\r\n               H  Hidden files               A  Files ready for archiving\r\n               S  System files               I  Not content indexed files\r\n               L  Reparse Points             O  Offline files\r\n               -  Prefix meaning not\r\n  /B          Uses bare format (no heading information or summary).\r\n  /C          Display the thousand separator in file sizes.  This is the\r\n              default.  Use /-C to disable display of separator.\r\n  /D          Same as wide but files are list sorted by column.\r\n  /L          Uses lowercase.\r\n  /N          New long list format where filenames are on the far right.\r\n  /O          List by files in sorted order.\r\n  sortorder    N  By name (alphabetic)       S  By size (smallest first)\r\n               E  By extension (alphabetic)  D  By date/time (oldest first)\r\n               G  Group directories first    -  Prefix to reverse order\r\n  /P          Pauses after each screenful of information.\r\n  /Q          Display the owner of the file.\r\n  /R          Display alternate data streams of the file.\r\n  /S          Displays files in specified directory and all subdirectories.\r\n  /T          Controls which time field displayed or used for sorting\r\n  timefield   C  Creation\r\n              A  Last Access\r\n              W  Last Written\r\n  /W          Uses wide list format.\r\n  /X          This displays the short names generated for non-8dot3 file\r\n              names.  The format is that of /N with the short name inserted\r\n              before the long name. If no short name is present, blanks are\r\n              displayed in its place.\r\n  /4          Displays four-digit years\r\n\r\nSwitches may be preset in the DIRCMD environment variable.  Override\r\npreset switches by prefixing any switch with - (hyphen)--for example, /-W.\r\n",
       "err": "",
       "code": 1
@@ -1450,7 +1706,7 @@
     {
       "shell": "cmd",
       "cmd": "dir /?",
-      "dir": "C:\\tk\\181",
+      "dir": "C:\\tk\\213",
       "out": "Displays a list of files and subdirectories in a directory.\r\n\r\nDIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]\r\n  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]\r\n\r\n  [drive:][path][filename]\r\n              Specifies drive, directory, and/or files to list.\r\n\r\n  /A          Displays files with specified attributes.\r\n  attributes   D  Directories                R  Read-only files\r\n               H  Hidden files               A  Files ready for archiving\r\n               S  System files               I  Not content indexed files\r\n               L  Reparse Points             O  Offline files\r\n               -  Prefix meaning not\r\n  /B          Uses bare format (no heading information or summary).\r\n  /C          Display the thousand separator in file sizes.  This is the\r\n              default.  Use /-C to disable display of separator.\r\n  /D          Same as wide but files are list sorted by column.\r\n  /L          Uses lowercase.\r\n  /N          New long list format where filenames are on the far right.\r\n  /O          List by files in sorted order.\r\n  sortorder    N  By name (alphabetic)       S  By size (smallest first)\r\n               E  By extension (alphabetic)  D  By date/time (oldest first)\r\n               G  Group directories first    -  Prefix to reverse order\r\n  /P          Pauses after each screenful of information.\r\n  /Q          Display the owner of the file.\r\n  /R          Display alternate data streams of the file.\r\n  /S          Displays files in specified directory and all subdirectories.\r\n  /T          Controls which time field displayed or used for sorting\r\n  timefield   C  Creation\r\n              A  Last Access\r\n              W  Last Written\r\n  /W          Uses wide list format.\r\n  /X          This displays the short names generated for non-8dot3 file\r\n              names.  The format is that of /N with the short name inserted\r\n              before the long name. If no short name is present, blanks are\r\n              displayed in its place.\r\n  /4          Displays four-digit years\r\n\r\nSwitches may be preset in the DIRCMD environment variable.  Override\r\npreset switches by prefixing any switch with - (hyphen)--for example, /-W.\r\n",
       "err": "",
       "code": 1
@@ -1458,7 +1714,7 @@
     {
       "shell": "cmd",
       "cmd": "cls",
-      "dir": "C:\\tk\\182",
+      "dir": "C:\\tk\\214",
       "out": "\f",
       "err": "",
       "code": 0
@@ -1466,7 +1722,7 @@
     {
       "shell": "cmd",
       "cmd": "exit /b 3",
-      "dir": "C:\\tk\\183",
+      "dir": "C:\\tk\\215",
       "out": "",
       "err": "",
       "code": 3
@@ -1474,7 +1730,7 @@
     {
       "shell": "cmd",
       "cmd": "if exist Documents echo yes",
-      "dir": "C:\\tk\\184",
+      "dir": "C:\\tk\\216",
       "out": "yes\r\n",
       "err": "",
       "code": 0
@@ -1482,7 +1738,7 @@
     {
       "shell": "cmd",
       "cmd": "if not exist nope echo missing",
-      "dir": "C:\\tk\\185",
+      "dir": "C:\\tk\\217",
       "out": "missing\r\n",
       "err": "",
       "code": 0
@@ -1490,7 +1746,7 @@
     {
       "shell": "cmd",
       "cmd": "for %i in (a b c) do @echo %i",
-      "dir": "C:\\tk\\186",
+      "dir": "C:\\tk\\218",
       "out": "a\r\nb\r\nc\r\n",
       "err": "",
       "code": 0
@@ -1498,15 +1754,15 @@
     {
       "shell": "cmd",
       "cmd": "echo %CD%",
-      "dir": "C:\\tk\\187",
-      "out": "C:\\tk\\187\r\n",
+      "dir": "C:\\tk\\219",
+      "out": "C:\\tk\\219\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "set /a 2+3*4",
-      "dir": "C:\\tk\\188",
+      "dir": "C:\\tk\\220",
       "out": "14",
       "err": "",
       "code": 0
@@ -1514,23 +1770,23 @@
     {
       "shell": "cmd",
       "cmd": "date /t",
-      "dir": "C:\\tk\\189",
-      "out": "Wed 12/09/2026 \r\n",
+      "dir": "C:\\tk\\221",
+      "out": "Tue 12/15/2026 \r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "time /t",
-      "dir": "C:\\tk\\190",
-      "out": "09:13 AM\r\n",
+      "dir": "C:\\tk\\222",
+      "out": "06:17 PM\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "path",
-      "dir": "C:\\tk\\191",
+      "dir": "C:\\tk\\223",
       "out": "PATH=C:\\Program Files\\MongoDB\\Server\\7.0\\bin;C:\\vcpkg;C:\\tools\\zstd;C:\\hostedtoolcache\\windows\\stack\\3.11.1\\x64;C:\\cabal\\bin;C:\\\\ghcup\\bin;C:\\mingw64\\bin;C:\\Program Files\\dotnet;C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin;C:\\Program Files\\R\\R-4.6.2\\bin\\x64;C:\\SeleniumWebDrivers\\GeckoDriver;C:\\SeleniumWebDrivers\\EdgeDriver\\;C:\\SeleniumWebDrivers\\ChromeDriver;C:\\Program Files (x86)\\sbt\\bin;C:\\Program Files (x86)\\GitHub CLI;C:\\Program Files\\Git\\bin;C:\\Program Files (x86)\\pipx_bin;C:\\npm\\prefix;C:\\hostedtoolcache\\windows\\go\\1.26.11\\x64\\bin;C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts;C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64;C:\\hostedtoolcache\\windows\\Ruby\\3.3.14\\x64\\bin;C:\\Program Files\\OpenSSL\\bin;C:\\tools\\kotlinc\\bin;C:\\hostedtoolcache\\windows\\Java_Temurin-Hotspot_jdk\\17.0.21-100000002\\x64\\bin;C:\\Program Files\\ImageMagick-7.1.2-Q16-HDRI;C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\ProgramData\\kind;C:\\ProgramData\\Chocolatey\\bin;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files\\WSL\\;C:\\Program Files\\Microsoft\\Web Platform Installer\\;C:\\Program Files\\Microsoft SQL Server\\170\\Tools\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\;C:\\Program Files\\dotnet\\;C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\;C:\\Program Files (x86)\\WiX Toolset v3.14\\bin;C:\\Program Files\\Microsoft SQL Server\\130\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\140\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\150\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\160\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\170\\DTS\\Binn\\;C:\\ProgramData\\chocolatey\\lib\\pulumi\\tools\\Pulumi\\bin;C:\\Program Files\\CMake\\bin;C:\\Strawberry\\c\\bin;C:\\Strawberry\\perl\\site\\bin;C:\\Strawberry\\perl\\bin;C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.9.16\\bin;C:\\Program Files\\Microsoft Service Fabric\\bin\\Fabric\\Fabric.Code;C:\\Program Files\\Microsoft SDKs\\Service Fabric\\Tools\\ServiceFabricLocalClusterManager;C:\\Program Files\\LLVM\\bin;C:\\Program Files (x86)\\LLVM\\bin;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Git\\ucrt64\\bin;C:\\Program Files\\Git\\usr\\bin;C:\\Program Files\\GitHub CLI\\;c:\\tools\\php;C:\\Program Files (x86)\\sbt\\bin;C:\\Program Files\\Amazon\\AWSCLIV2\\;C:\\Program Files\\Amazon\\SessionManagerPlugin\\bin\\;C:\\Program Files\\Amazon\\AWSSAMCLI\\bin\\;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\Binn\\;C:\\Program Files\\mongosh\\;C:\\Users\\runneradmin\\.dotnet\\tools;C:\\Users\\runneradmin\\.cargo\\bin;C:\\Users\\runneradmin\\AppData\\Local\\Microsoft\\WindowsApps\r\n",
       "err": "",
       "code": 0
@@ -1538,23 +1794,23 @@
     {
       "shell": "cmd",
       "cmd": "ipconfig",
-      "dir": "C:\\tk\\192",
-      "out": "\r\nWindows IP Configuration\r\n\r\n\r\nEthernet adapter Ethernet 3:\r\n\r\n   Connection-specific DNS Suffix  . : jxt33g31w3nevf3xgnad5gbmfc.bx.internal.cloudapp.net\r\n   Link-local IPv6 Address . . . . . : fe80::1467:a952:e947:b5c2%14\r\n   IPv4 Address. . . . . . . . . . . : 10.1.0.112\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : 10.1.0.1\r\n\r\nEthernet adapter vEthernet (nat):\r\n\r\n   Connection-specific DNS Suffix  . : \r\n   Link-local IPv6 Address . . . . . : fe80::7c5:f896:8aa:e177%11\r\n   IPv4 Address. . . . . . . . . . . : 172.19.176.1\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : \r\n",
+      "dir": "C:\\tk\\224",
+      "out": "\r\nWindows IP Configuration\r\n\r\n\r\nEthernet adapter Ethernet 3:\r\n\r\n   Connection-specific DNS Suffix  . : 2hnxei5tfybu1e0bbkcnqnq4pe.phxx.internal.cloudapp.net\r\n   Link-local IPv6 Address . . . . . : fe80::a5cc:a973:aa90:43c0%14\r\n   IPv4 Address. . . . . . . . . . . : 10.1.0.14\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : 10.1.0.1\r\n\r\nEthernet adapter vEthernet (nat):\r\n\r\n   Connection-specific DNS Suffix  . : \r\n   Link-local IPv6 Address . . . . . : fe80::e08b:87fc:1442:446f%10\r\n   IPv4 Address. . . . . . . . . . . : 172.17.240.1\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : \r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "attrib Documents\\notes.txt",
-      "dir": "C:\\tk\\193",
-      "out": "A                    C:\\tk\\193\\Documents\\notes.txt\r\n",
+      "dir": "C:\\tk\\225",
+      "out": "A                    C:\\tk\\225\\Documents\\notes.txt\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "xcopy Documents bak /e /i",
-      "dir": "C:\\tk\\194",
+      "dir": "C:\\tk\\226",
       "out": "Documents\\notes.txt\r\nDocuments\\todo.txt\r\nDocuments\\projects\\README.md\r\n3 File(s) copied\r\n",
       "err": "",
       "code": 0
@@ -1562,15 +1818,15 @@
     {
       "shell": "cmd",
       "cmd": "robocopy Documents bak2",
-      "dir": "C:\\tk\\195",
-      "out": "\r\n-------------------------------------------------------------------------------\r\n   ROBOCOPY     ::     Robust File Copy for Windows                              \r\n-------------------------------------------------------------------------------\r\n\r\n  Started : Wednesday, December 9, 2026 9:13:26 AM\r\n   Source : C:\\tk\\195\\Documents\\\r\n     Dest : C:\\tk\\195\\bak2\\\r\n\r\n    Files : *.*\r\n\t    \r\n  Options : *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 \r\n\r\n------------------------------------------------------------------------------\r\n\r\n\t  New Dir          2\tC:\\tk\\195\\Documents\\\r\n\t    New File  \t\t      63\tnotes.txt\r100%  \r\n\t    New File  \t\t      74\ttodo.txt\r100%  \r\n\r\n------------------------------------------------------------------------------\r\n\r\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n    Dirs :         1         1         0         0         0         0\r\n   Files :         2         2         0         0         0         0\r\n   Bytes :       137       137         0         0         0         0\r\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\r\n\r\n\r\n   Speed :              45,666 Bytes/sec.\r\n   Speed :               2.613 MegaBytes/min.\r\n   Ended : Wednesday, December 9, 2026 9:13:26 AM\r\n\r\n",
+      "dir": "C:\\tk\\227",
+      "out": "\r\n-------------------------------------------------------------------------------\r\n   ROBOCOPY     ::     Robust File Copy for Windows                              \r\n-------------------------------------------------------------------------------\r\n\r\n  Started : Tuesday, December 15, 2026 6:17:55 PM\r\n   Source : C:\\tk\\227\\Documents\\\r\n     Dest : C:\\tk\\227\\bak2\\\r\n\r\n    Files : *.*\r\n\t    \r\n  Options : *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 \r\n\r\n------------------------------------------------------------------------------\r\n\r\n\t  New Dir          2\tC:\\tk\\227\\Documents\\\r\n\t    New File  \t\t      63\tnotes.txt\r100%  \r\n\t    New File  \t\t      74\ttodo.txt\r100%  \r\n\r\n------------------------------------------------------------------------------\r\n\r\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n    Dirs :         1         1         0         0         0         0\r\n   Files :         2         2         0         0         0         0\r\n   Bytes :       137       137         0         0         0         0\r\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\r\n\r\n\r\n   Speed :              34,250 Bytes/sec.\r\n   Speed :               1.960 MegaBytes/min.\r\n   Ended : Tuesday, December 15, 2026 6:17:55 PM\r\n\r\n",
       "err": "",
       "code": 1
     },
     {
       "shell": "cmd",
       "cmd": "help",
-      "dir": "C:\\tk\\196",
+      "dir": "C:\\tk\\228",
       "out": "For more information on a specific command, type HELP command-name\r\nASSOC          Displays or modifies file extension associations.\r\nATTRIB         Displays or changes file attributes.\r\nBREAK          Sets or clears extended CTRL+C checking.\r\nBCDEDIT        Sets properties in boot database to control boot loading.\r\nCACLS          Displays or modifies access control lists (ACLs) of files.\r\nCALL           Calls one batch program from another.\r\nCD             Displays the name of or changes the current directory.\r\nCHCP           Displays or sets the active code page number.\r\nCHDIR          Displays the name of or changes the current directory.\r\nCHKDSK         Checks a disk and displays a status report.\r\nCHKNTFS        Displays or modifies the checking of disk at boot time.\r\nCLS            Clears the screen.\r\nCMD            Starts a new instance of the Windows command interpreter.\r\nCOLOR          Sets the default console foreground and background colors.\r\nCOMP           Compares the contents of two files or sets of files.\r\nCOMPACT        Displays or alters the compression of files on NTFS partitions.\r\nCONVERT        Converts FAT volumes to NTFS.  You cannot convert the\r\n               current drive.\r\nCOPY           Copies one or more files to another location.\r\nDATE           Displays or sets the date.\r\nDEL            Deletes one or more files.\r\nDIR            Displays a list of files and subdirectories in a directory.\r\nDISKPART       Displays or configures Disk Partition properties.\r\nDOSKEY         Edits command lines, recalls Windows commands, and \r\n               creates macros.\r\nDRIVERQUERY    Displays current device driver status and properties.\r\nECHO           Displays messages, or turns command echoing on or off.\r\nENDLOCAL       Ends localization of environment changes in a batch file.\r\nERASE          Deletes one or more files.\r\nEXIT           Quits the CMD.EXE program (command interpreter).\r\nFC             Compares two files or sets of files, and displays the \r\n               differences between them.\r\nFIND           Searches for a text string in a file or files.\r\nFINDSTR        Searches for strings in files.\r\nFOR            Runs a specified command for each file in a set of files.\r\nFORMAT         Formats a disk for use with Windows.\r\nFSUTIL         Displays or configures the file system properties.\r\nFTYPE          Displays or modifies file types used in file extension \r\n               associations.\r\nGOTO           Directs the Windows command interpreter to a labeled line in \r\n               a batch program.\r\nGPRESULT       Displays Group Policy information for machine or user.\r\nHELP           Provides Help information for Windows commands.\r\nICACLS         Display, modify, backup, or restore ACLs for files and \r\n               directories.\r\nIF             Performs conditional processing in batch programs.\r\nLABEL          Creates, changes, or deletes the volume label of a disk.\r\nMD             Creates a directory.\r\nMKDIR          Creates a directory.\r\nMKLINK         Creates Symbolic Links and Hard Links\r\nMODE           Configures a system device.\r\nMORE           Displays output one screen at a time.\r\nMOVE           Moves one or more files from one directory to another \r\n               directory.\r\nOPENFILES      Displays files opened by remote users for a file share.\r\nPATH           Displays or sets a search path for executable files.\r\nPAUSE          Suspends processing of a batch file and displays a message.\r\nPOPD           Restores the previous value of the current directory saved by \r\n               PUSHD.\r\nPRINT          Prints a text file.\r\nPROMPT         Changes the Windows command prompt.\r\nPUSHD          Saves the current directory then changes it.\r\nRD             Removes a directory.\r\nRECOVER        Recovers readable information from a bad or defective disk.\r\nREM            Records comments (remarks) in batch files or CONFIG.SYS.\r\nREN            Renames a file or files.\r\nRENAME         Renames a file or files.\r\nREPLACE        Replaces files.\r\nRMDIR          Removes a directory.\r\nROBOCOPY       Advanced utility to copy files and directory trees\r\nSET            Displays, sets, or removes Windows environment variables.\r\nSETLOCAL       Begins localization of environment changes in a batch file.\r\nSC             Displays or configures services (background processes).\r\nSCHTASKS       Schedules commands and programs to run on a computer.\r\nSHIFT          Shifts the position of replaceable parameters in batch files.\r\nSHUTDOWN       Allows proper local or remote shutdown of machine.\r\nSORT           Sorts input.\r\nSTART          Starts a separate window to run a specified program or command.\r\nSUBST          Associates a path with a drive letter.\r\nSYSTEMINFO     Displays machine specific properties and configuration.\r\nTASKLIST       Displays all currently running tasks including services.\r\nTASKKILL       Kill or stop a running process or application.\r\nTIME           Displays or sets the system time.\r\nTITLE          Sets the window title for a CMD.EXE session.\r\nTREE           Graphically displays the directory structure of a drive or \r\n               path.\r\nTYPE           Displays the contents of a text file.\r\nVER            Displays the Windows version.\r\nVERIFY         Tells Windows whether to verify that your files are written\r\n               correctly to a disk.\r\nVOL            Displays a disk volume label and serial number.\r\nXCOPY          Copies files and directory trees.\r\nWMIC           Displays WMI information inside interactive command shell.\r\n\r\nFor more information on tools see the command-line reference in the online help.\r\n",
       "err": "",
       "code": 1
@@ -1578,7 +1834,7 @@
     {
       "shell": "cmd",
       "cmd": "cd /?",
-      "dir": "C:\\tk\\197",
+      "dir": "C:\\tk\\229",
       "out": "Displays the name of or changes the current directory.\r\n\r\nCHDIR [/D] [drive:][path]\r\nCHDIR [..]\r\nCD [/D] [drive:][path]\r\nCD [..]\r\n\r\n  ..   Specifies that you want to change to the parent directory.\r\n\r\nType CD drive: to display the current directory in the specified drive.\r\nType CD without parameters to display the current drive and directory.\r\n\r\nUse the /D switch to change current drive in addition to changing current\r\ndirectory for a drive.\r\n\r\nIf Command Extensions are enabled CHDIR changes as follows:\r\n\r\nThe current directory string is converted to use the same case as\r\nthe on disk names.  So CD C:\\TEMP would actually set the current\r\ndirectory to C:\\Temp if that is the case on disk.\r\n\r\nCHDIR command does not treat spaces as delimiters, so it is possible to\r\nCD into a subdirectory name that contains a space without surrounding\r\nthe name with quotes.  For example:\r\n\r\n    cd \\winnt\\profiles\\username\\programs\\start menu\r\n\r\nis the same as:\r\n\r\n    cd \"\\winnt\\profiles\\username\\programs\\start menu\"\r\n\r\nwhich is what you would have to type if extensions were disabled.\r\n",
       "err": "",
       "code": 1
@@ -1586,7 +1842,7 @@
     {
       "shell": "cmd",
       "cmd": "echo /?",
-      "dir": "C:\\tk\\198",
+      "dir": "C:\\tk\\230",
       "out": "Displays messages, or turns command-echoing on or off.\r\n\r\n  ECHO [ON | OFF]\r\n  ECHO [message]\r\n\r\nType ECHO without parameters to display the current echo setting.\r\n",
       "err": "",
       "code": 1
@@ -1594,7 +1850,7 @@
     {
       "shell": "cmd",
       "cmd": "type /?",
-      "dir": "C:\\tk\\199",
+      "dir": "C:\\tk\\231",
       "out": "Displays the contents of a text file or files.\r\n\r\nTYPE [drive:][path]filename\r\n",
       "err": "",
       "code": 1
@@ -1602,7 +1858,7 @@
     {
       "shell": "cmd",
       "cmd": "md /?",
-      "dir": "C:\\tk\\200",
+      "dir": "C:\\tk\\232",
       "out": "Creates a directory.\r\n\r\nMKDIR [drive:]path\r\nMD [drive:]path\r\n\r\nIf Command Extensions are enabled MKDIR changes as follows:\r\n\r\nMKDIR creates any intermediate directories in the path, if needed.\r\nFor example, assume \\a does not exist then:\r\n\r\n    mkdir \\a\\b\\c\\d\r\n\r\nis the same as:\r\n\r\n    mkdir \\a\r\n    chdir \\a\r\n    mkdir b\r\n    chdir b\r\n    mkdir c\r\n    chdir c\r\n    mkdir d\r\n\r\nwhich is what you would have to type if extensions were disabled.\r\n",
       "err": "",
       "code": 1
@@ -1610,7 +1866,7 @@
     {
       "shell": "cmd",
       "cmd": "rd /?",
-      "dir": "C:\\tk\\201",
+      "dir": "C:\\tk\\233",
       "out": "Removes (deletes) a directory.\r\n\r\nRMDIR [/S] [/Q] [drive:]path\r\nRD [/S] [/Q] [drive:]path\r\n\r\n    /S      Removes all directories and files in the specified directory\r\n            in addition to the directory itself.  Used to remove a directory\r\n            tree.\r\n\r\n    /Q      Quiet mode, do not ask if ok to remove a directory tree with /S\r\n",
       "err": "",
       "code": 1
@@ -1618,7 +1874,7 @@
     {
       "shell": "cmd",
       "cmd": "del /?",
-      "dir": "C:\\tk\\202",
+      "dir": "C:\\tk\\234",
       "out": "Deletes one or more files.\r\n\r\nDEL [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names\r\nERASE [/P] [/F] [/S] [/Q] [/A[[:]attributes]] names\r\n\r\n  names         Specifies a list of one or more files or directories.\r\n                Wildcards may be used to delete multiple files. If a\r\n                directory is specified, all files within the directory\r\n                will be deleted.\r\n\r\n  /P            Prompts for confirmation before deleting each file.\r\n  /F            Force deleting of read-only files.\r\n  /S            Delete specified files from all subdirectories.\r\n  /Q            Quiet mode, do not ask if ok to delete on global wildcard\r\n  /A            Selects files to delete based on attributes\r\n  attributes    R  Read-only files            S  System files\r\n                H  Hidden files               A  Files ready for archiving\r\n                I  Not content indexed Files  L  Reparse Points\r\n                O  Offline files              -  Prefix meaning not\r\n\r\nIf Command Extensions are enabled DEL and ERASE change as follows:\r\n\r\nThe display semantics of the /S switch are reversed in that it shows\r\nyou only the files that are deleted, not the ones it could not find.\r\n",
       "err": "",
       "code": 1
@@ -1626,7 +1882,7 @@
     {
       "shell": "cmd",
       "cmd": "copy /?",
-      "dir": "C:\\tk\\203",
+      "dir": "C:\\tk\\235",
       "out": "Copies one or more files to another location.\r\n\r\nCOPY [/D] [/V] [/N] [/Y | /-Y] [/Z] [/L] [/A | /B ] source [/A | /B]\r\n     [+ source [/A | /B] [+ ...]] [destination [/A | /B]]\r\n\r\n  source       Specifies the file or files to be copied.\r\n  /A           Indicates an ASCII text file.\r\n  /B           Indicates a binary file.\r\n  /D           Allow the destination file to be created decrypted\r\n  destination  Specifies the directory and/or filename for the new file(s).\r\n  /V           Verifies that new files are written correctly.\r\n  /N           Uses short filename, if available, when copying a file with a\r\n               non-8dot3 name.\r\n  /Y           Suppresses prompting to confirm you want to overwrite an\r\n               existing destination file.\r\n  /-Y          Causes prompting to confirm you want to overwrite an\r\n               existing destination file.\r\n  /Z           Copies networked files in restartable mode.\r\n  /L           If the source is a symbolic link, copy the link to the target\r\n               instead of the actual file the source link points to.\r\n\r\nThe switch /Y may be preset in the COPYCMD environment variable.\r\nThis may be overridden with /-Y on the command line.  Default is\r\nto prompt on overwrites unless COPY command is being executed from\r\nwithin a batch script.\r\n\r\nTo append files, specify a single file for destination, but multiple files\r\nfor source (using wildcards or file1+file2+file3 format).\r\n",
       "err": "",
       "code": 1
@@ -1634,7 +1890,7 @@
     {
       "shell": "cmd",
       "cmd": "move /?",
-      "dir": "C:\\tk\\204",
+      "dir": "C:\\tk\\236",
       "out": "Moves files and renames files and directories.\r\n\r\nTo move one or more files:\r\nMOVE [/Y | /-Y] [drive:][path]filename1[,...] destination\r\n\r\nTo rename a directory:\r\nMOVE [/Y | /-Y] [drive:][path]dirname1 dirname2\r\n\r\n  [drive:][path]filename1 Specifies the location and name of the file\r\n                          or files you want to move.\r\n  destination             Specifies the new location of the file. Destination\r\n                          can consist of a drive letter and colon, a\r\n                          directory name, or a combination. If you are moving\r\n                          only one file, you can also include a filename if\r\n                          you want to rename the file when you move it.\r\n  [drive:][path]dirname1  Specifies the directory you want to rename.\r\n  dirname2                Specifies the new name of the directory.\r\n\r\n  /Y                      Suppresses prompting to confirm you want to\r\n                          overwrite an existing destination file.\r\n  /-Y                     Causes prompting to confirm you want to overwrite\r\n                          an existing destination file.\r\n\r\nThe switch /Y may be present in the COPYCMD environment variable.\r\nThis may be overridden with /-Y on the command line.  Default is\r\nto prompt on overwrites unless MOVE command is being executed from\r\nwithin a batch script.\r\n",
       "err": "",
       "code": 1
@@ -1642,7 +1898,7 @@
     {
       "shell": "cmd",
       "cmd": "ren /?",
-      "dir": "C:\\tk\\205",
+      "dir": "C:\\tk\\237",
       "out": "Renames a file or files.\r\n\r\nRENAME [drive:][path]filename1 filename2.\r\nREN [drive:][path]filename1 filename2.\r\n\r\nNote that you cannot specify a new drive or path for your destination file.\r\n",
       "err": "",
       "code": 1
@@ -1650,7 +1906,7 @@
     {
       "shell": "cmd",
       "cmd": "cls /?",
-      "dir": "C:\\tk\\206",
+      "dir": "C:\\tk\\238",
       "out": "Clears the screen.\r\n\r\nCLS\r\n",
       "err": "",
       "code": 1
@@ -1658,7 +1914,7 @@
     {
       "shell": "cmd",
       "cmd": "exit /?",
-      "dir": "C:\\tk\\207",
+      "dir": "C:\\tk\\239",
       "out": "Quits the CMD.EXE program (command interpreter) or the current batch\r\nscript.\r\n\r\nEXIT [/B] [exitCode]\r\n\r\n  /B          specifies to exit the current batch script instead of\r\n              CMD.EXE.  If executed from outside a batch script, it\r\n              will quit CMD.EXE\r\n\r\n  exitCode    specifies a numeric number.  if /B is specified, sets\r\n              ERRORLEVEL that number.  If quitting CMD.EXE, sets the process\r\n              exit code with that number.\r\n\r\nIf Command Extensions are enabled EXIT changes as follows:\r\n\r\nExecuting EXIT /B after a CALL with a target label will return control\r\nto the statement immediately following the CALL.\r\n",
       "err": "",
       "code": 1
@@ -1666,7 +1922,7 @@
     {
       "shell": "cmd",
       "cmd": "set /?",
-      "dir": "C:\\tk\\208",
+      "dir": "C:\\tk\\240",
       "out": "Displays, sets, or removes cmd.exe environment variables.\r\n\r\nSET [variable=[string]]\r\n\r\n  variable  Specifies the environment-variable name.\r\n  string    Specifies a series of characters to assign to the variable.\r\n\r\nType SET without parameters to display the current environment variables.\r\n\r\nIf Command Extensions are enabled SET changes as follows:\r\n\r\nSET command invoked with just a variable name, no equal sign or value\r\nwill display the value of all variables whose prefix matches the name\r\ngiven to the SET command.  For example:\r\n\r\n    SET P\r\n\r\nwould display all variables that begin with the letter 'P'\r\n\r\nSET command will set the ERRORLEVEL to 1 if the variable name is not\r\nfound in the current environment.\r\n\r\nSET command will not allow an equal sign to be part of the name of\r\na variable.\r\n\r\nTwo new switches have been added to the SET command:\r\n\r\n    SET /A expression\r\n    SET /P variable=[promptString]\r\n\r\nThe /A switch specifies that the string to the right of the equal sign\r\nis a numerical expression that is evaluated.  The expression evaluator\r\nis pretty simple and supports the following operations, in decreasing\r\norder of precedence:\r\n\r\n    ()                  - grouping\r\n    ! ~ -               - unary operators\r\n    * / %               - arithmetic operators\r\n    + -                 - arithmetic operators\r\n    << >>               - logical shift\r\n    &                   - bitwise and\r\n    ^                   - bitwise exclusive or\r\n    |                   - bitwise or\r\n    = *= /= %= += -=    - assignment\r\n      &= ^= |= <<= >>=\r\n    ,                   - expression separator\r\n\r\nIf you use any of the logical or modulus operators, you will need to\r\nenclose the expression string in quotes.  Any non-numeric strings in the\r\nexpression are treated as environment variable names whose values are\r\nconverted to numbers before using them.  If an environment variable name\r\nis specified but is not defined in the current environment, then a value\r\nof zero is used.  This allows you to do arithmetic with environment\r\nvariable values without having to type all those % signs to get their\r\nvalues.  If SET /A is executed from the command line outside of a\r\ncommand script, then it displays the final value of the expression.  The\r\nassignment operator requires an environment variable name to the left of\r\nthe assignment operator.  Numeric values are decimal numbers, unless\r\nprefixed by 0x for hexadecimal numbers, and 0 for octal numbers.\r\nSo 0x12 is the same as 18 is the same as 022. Please note that the octal\r\nnotation can be confusing: 08 and 09 are not valid numbers because 8 and\r\n9 are not valid octal digits.\r\n\r\nThe /P switch allows you to set the value of a variable to a line of input\r\nentered by the user.  Displays the specified promptString before reading\r\nthe line of input.  The promptString can be empty.\r\n\r\nEnvironment variable substitution has been enhanced as follows:\r\n\r\n    %PATH:str1=str2%\r\n\r\nwould expand the PATH environment variable, substituting each occurrence\r\nof \"str1\" in the expanded result with \"str2\".  \"str2\" can be the empty\r\nstring to effectively delete all occurrences of \"str1\" from the expanded\r\noutput.  \"str1\" can begin with an asterisk, in which case it will match\r\neverything from the beginning of the expanded output to the first\r\noccurrence of the remaining portion of str1.\r\n\r\nMay also specify substrings for an expansion.\r\n\r\n    %PATH:~10,5%\r\n\r\nwould expand the PATH environment variable, and then use only the 5\r\ncharacters that begin at the 11th (offset 10) character of the expanded\r\nresult.  If the length is not specified, then it defaults to the\r\nremainder of the variable value.  If either number (offset or length) is\r\nnegative, then the number used is the length of the environment variable\r\nvalue added to the offset or length specified.\r\n\r\n    %PATH:~-10%\r\n\r\nwould extract the last 10 characters of the PATH variable.\r\n\r\n    %PATH:~0,-2%\r\n\r\nwould extract all but the last 2 characters of the PATH variable.\r\n\r\nFinally, support for delayed environment variable expansion has been\r\nadded.  This support is always disabled by default, but may be\r\nenabled/disabled via the /V command line switch to CMD.EXE.  See CMD /?\r\n\r\nDelayed environment variable expansion is useful for getting around\r\nthe limitations of the current expansion which happens when a line\r\nof text is read, not when it is executed.  The following example\r\ndemonstrates the problem with immediate variable expansion:\r\n\r\n    set VAR=before\r\n    if \"%VAR%\" == \"before\" (\r\n        set VAR=after\r\n        if \"%VAR%\" == \"after\" @echo If you see this, it worked\r\n    )\r\n\r\nwould never display the message, since the %VAR% in BOTH IF statements\r\nis substituted when the first IF statement is read, since it logically\r\nincludes the body of the IF, which is a compound statement.  So the\r\nIF inside the compound statement is really comparing \"before\" with\r\n\"after\" which will never be equal.  Similarly, the following example\r\nwill not work as expected:\r\n\r\n    set LIST=\r\n    for %i in (*) do set LIST=%LIST% %i\r\n    echo %LIST%\r\n\r\nin that it will NOT build up a list of files in the current directory,\r\nbut instead will just set the LIST variable to the last file found.\r\nAgain, this is because the %LIST% is expanded just once when the\r\nFOR statement is read, and at that time the LIST variable is empty.\r\nSo the actual FOR loop we are executing is:\r\n\r\n    for %i in (*) do set LIST= %i\r\n\r\nwhich just keeps setting LIST to the last file found.\r\n\r\nDelayed environment variable expansion allows you to use a different\r\ncharacter (the exclamation mark) to expand environment variables at\r\nexecution time.  If delayed variable expansion is enabled, the above\r\nexamples could be written as follows to work as intended:\r\n\r\n    set VAR=before\r\n    if \"%VAR%\" == \"before\" (\r\n        set VAR=after\r\n        if \"!VAR!\" == \"after\" @echo If you see this, it worked\r\n    )\r\n\r\n    set LIST=\r\n    for %i in (*) do set LIST=!LIST! %i\r\n    echo %LIST%\r\n\r\nIf Command Extensions are enabled, then there are several dynamic\r\nenvironment variables that can be expanded but which don't show up in\r\nthe list of variables displayed by SET.  These variable values are\r\ncomputed dynamically each time the value of the variable is expanded.\r\nIf the user explicitly defines a variable with one of these names, then\r\nthat definition will override the dynamic one described below:\r\n\r\n%CD% - expands to the current directory string.\r\n\r\n%DATE% - expands to current date using same format as DATE command.\r\n\r\n%TIME% - expands to current time using same format as TIME command.\r\n\r\n%RANDOM% - expands to a random decimal number between 0 and 32767.\r\n\r\n%ERRORLEVEL% - expands to the current ERRORLEVEL value\r\n\r\n%CMDEXTVERSION% - expands to the current Command Processor Extensions\r\n    version number.\r\n\r\n%CMDCMDLINE% - expands to the original command line that invoked the\r\n    Command Processor.\r\n\r\n%HIGHESTNUMANODENUMBER% - expands to the highest NUMA node number\r\n    on this machine.\r\n",
       "err": "",
       "code": 1
@@ -1674,7 +1930,7 @@
     {
       "shell": "cmd",
       "cmd": "if /?",
-      "dir": "C:\\tk\\209",
+      "dir": "C:\\tk\\241",
       "out": "Performs conditional processing in batch programs.\r\n\r\nIF [NOT] ERRORLEVEL number command\r\nIF [NOT] string1==string2 command\r\nIF [NOT] EXIST filename command\r\n\r\n  NOT               Specifies that Windows should carry out\r\n                    the command only if the condition is false.\r\n\r\n  ERRORLEVEL number Specifies a true condition if the last program run\r\n                    returned an exit code equal to or greater than the number\r\n                    specified.\r\n\r\n  string1==string2  Specifies a true condition if the specified text strings\r\n                    match.\r\n\r\n  EXIST filename    Specifies a true condition if the specified filename\r\n                    exists.\r\n\r\n  command           Specifies the command to carry out if the condition is\r\n                    met.  Command can be followed by ELSE command which\r\n                    will execute the command after the ELSE keyword if the\r\n                    specified condition is FALSE\r\n\r\nThe ELSE clause must occur on the same line as the command after the IF.  For\r\nexample:\r\n\r\n    IF EXIST filename. (\r\n        del filename.\r\n    ) ELSE (\r\n        echo filename. missing.\r\n    )\r\n\r\nThe following would NOT work because the del command needs to be terminated\r\nby a newline:\r\n\r\n    IF EXIST filename. del filename. ELSE echo filename. missing\r\n\r\nNor would the following work, since the ELSE command must be on the same line\r\nas the end of the IF command:\r\n\r\n    IF EXIST filename. del filename.\r\n    ELSE echo filename. missing\r\n\r\nThe following would work if you want it all on one line:\r\n\r\n    IF EXIST filename. (del filename.) ELSE echo filename. missing\r\n\r\nIf Command Extensions are enabled IF changes as follows:\r\n\r\n    IF [/I] string1 compare-op string2 command\r\n    IF CMDEXTVERSION number command\r\n    IF DEFINED variable command\r\n\r\nwhere compare-op may be one of:\r\n\r\n    EQU - equal\r\n    NEQ - not equal\r\n    LSS - less than\r\n    LEQ - less than or equal\r\n    GTR - greater than\r\n    GEQ - greater than or equal\r\n\r\nand the /I switch, if specified, says to do case insensitive string\r\ncompares.  The /I switch can also be used on the string1==string2 form\r\nof IF.  These comparisons are generic, in that if both string1 and\r\nstring2 are both comprised of all numeric digits, then the strings are\r\nconverted to numbers and a numeric comparison is performed.\r\n\r\nThe CMDEXTVERSION conditional works just like ERRORLEVEL, except it is\r\ncomparing against an internal version number associated with the Command\r\nExtensions.  The first version is 1.  It will be incremented by one when\r\nsignificant enhancements are added to the Command Extensions.\r\nCMDEXTVERSION conditional is never true when Command Extensions are\r\ndisabled.\r\n\r\nThe DEFINED conditional works just like EXIST except it takes an\r\nenvironment variable name and returns true if the environment variable\r\nis defined.\r\n\r\n%ERRORLEVEL% will expand into a string representation of\r\nthe current value of ERRORLEVEL, provided that there is not already\r\nan environment variable with the name ERRORLEVEL, in which case you\r\nwill get its value instead.  After running a program, the following\r\nillustrates ERRORLEVEL use:\r\n\r\n    goto answer%ERRORLEVEL%\r\n    :answer0\r\n    echo Program had return code 0\r\n    :answer1\r\n    echo Program had return code 1\r\n\r\nYou can also use numerical comparisons above:\r\n\r\n    IF %ERRORLEVEL% LEQ 1 goto okay\r\n\r\n%CMDCMDLINE% will expand into the original command line passed to\r\nCMD.EXE prior to any processing by CMD.EXE, provided that there is not\r\nalready an environment variable with the name CMDCMDLINE, in which case\r\nyou will get its value instead.\r\n\r\n%CMDEXTVERSION% will expand into a string representation of the\r\ncurrent value of CMDEXTVERSION, provided that there is not already\r\nan environment variable with the name CMDEXTVERSION, in which case you\r\nwill get its value instead.\r\n",
       "err": "",
       "code": 0
@@ -1682,7 +1938,7 @@
     {
       "shell": "cmd",
       "cmd": "for /?",
-      "dir": "C:\\tk\\210",
+      "dir": "C:\\tk\\242",
       "out": "Runs a specified command for each file in a set of files.\r\n\r\nFOR %variable IN (set) DO command [command-parameters]\r\n\r\n  %variable  Specifies a single letter replaceable parameter.\r\n  (set)      Specifies a set of one or more files.  Wildcards may be used.\r\n  command    Specifies the command to carry out for each file.\r\n  command-parameters\r\n             Specifies parameters or switches for the specified command.\r\n\r\nTo use the FOR command in a batch program, specify %%variable instead\r\nof %variable.  Variable names are case sensitive, so %i is different\r\nfrom %I.\r\n\r\nIf Command Extensions are enabled, the following additional\r\nforms of the FOR command are supported:\r\n\r\nFOR /D %variable IN (set) DO command [command-parameters]\r\n\r\n    If set contains wildcards, then specifies to match against directory\r\n    names instead of file names.\r\n\r\nFOR /R [[drive:]path] %variable IN (set) DO command [command-parameters]\r\n\r\n    Walks the directory tree rooted at [drive:]path, executing the FOR\r\n    statement in each directory of the tree.  If no directory\r\n    specification is specified after /R then the current directory is\r\n    assumed.  If set is just a single period (.) character then it\r\n    will just enumerate the directory tree.\r\n\r\nFOR /L %variable IN (start,step,end) DO command [command-parameters]\r\n\r\n    The set is a sequence of numbers from start to end, by step amount.\r\n    So (1,1,5) would generate the sequence 1 2 3 4 5 and (5,-1,1) would\r\n    generate the sequence (5 4 3 2 1)\r\n\r\nFOR /F [\"options\"] %variable IN (file-set) DO command [command-parameters]\r\nFOR /F [\"options\"] %variable IN (\"string\") DO command [command-parameters]\r\nFOR /F [\"options\"] %variable IN ('command') DO command [command-parameters]\r\n\r\n    or, if usebackq option present:\r\n\r\nFOR /F [\"options\"] %variable IN (file-set) DO command [command-parameters]\r\nFOR /F [\"options\"] %variable IN ('string') DO command [command-parameters]\r\nFOR /F [\"options\"] %variable IN (`command`) DO command [command-parameters]\r\n\r\n    file-set is one or more file names.  Each file is opened, read\r\n    and processed before going on to the next file in file-set.\r\n    Processing consists of reading in the file, breaking it up into\r\n    individual lines of text and then parsing each line into zero or\r\n    more tokens.  The body of the for loop is then called with the\r\n    variable value(s) set to the found token string(s).  By default, /F\r\n    passes the first blank separated token from each line of each file.\r\n    Blank lines are skipped.  You can override the default parsing\r\n    behavior by specifying the optional \"options\" parameter.  This\r\n    is a quoted string which contains one or more keywords to specify\r\n    different parsing options.  The keywords are:\r\n\r\n        eol=c           - specifies an end of line comment character\r\n                          (just one)\r\n        skip=n          - specifies the number of lines to skip at the\r\n                          beginning of the file.\r\n        delims=xxx      - specifies a delimiter set.  This replaces the\r\n                          default delimiter set of space and tab.\r\n        tokens=x,y,m-n  - specifies which tokens from each line are to\r\n                          be passed to the for body for each iteration.\r\n                          This will cause additional variable names to\r\n                          be allocated.  The m-n form is a range,\r\n                          specifying the mth through the nth tokens.  If\r\n                          the last character in the tokens= string is an\r\n                          asterisk, then an additional variable is\r\n                          allocated and receives the remaining text on\r\n                          the line after the last token parsed.\r\n        usebackq        - specifies that the new semantics are in force,\r\n                          where a back quoted string is executed as a\r\n                          command and a single quoted string is a\r\n                          literal string command and allows the use of\r\n                          double quotes to quote file names in\r\n                          file-set.\r\n\r\n    Some examples might help:\r\n\r\nFOR /F \"eol=; tokens=2,3* delims=, \" %i in (myfile.txt) do @echo %i %j %k\r\n\r\n    would parse each line in myfile.txt, ignoring lines that begin with\r\n    a semicolon, passing the 2nd and 3rd token from each line to the for\r\n    body, with tokens delimited by commas and/or spaces.  Notice the for\r\n    body statements reference %i to get the 2nd token, %j to get the\r\n    3rd token, and %k to get all remaining tokens after the 3rd.  For\r\n    file names that contain spaces, you need to quote the filenames with\r\n    double quotes.  In order to use double quotes in this manner, you also\r\n    need to use the usebackq option, otherwise the double quotes will be\r\n    interpreted as defining a literal string to parse.\r\n\r\n    %i is explicitly declared in the for statement and the %j and %k\r\n    are implicitly declared via the tokens= option.  You can specify up\r\n    to 26 tokens via the tokens= line, provided it does not cause an\r\n    attempt to declare a variable higher than the letter 'z' or 'Z'.\r\n    Remember, FOR variables are single-letter, case sensitive, global,\r\n    and you can't have more than 52 total active at any one time.\r\n\r\n    You can also use the FOR /F parsing logic on an immediate string, by\r\n    making the file-set between the parenthesis a quoted string,\r\n    using single quote characters.  It will be treated as a single line\r\n    of input from a file and parsed.\r\n\r\n    Finally, you can use the FOR /F command to parse the output of a\r\n    command.  You do this by making the file-set between the\r\n    parenthesis a back quoted string.  It will be treated as a command\r\n    line, which is passed to a child CMD.EXE and the output is captured\r\n    into memory and parsed as if it was a file.  So the following\r\n    example:\r\n\r\n      FOR /F \"usebackq delims==\" %i IN (`set`) DO @echo %i\r\n\r\n    would enumerate the environment variable names in the current\r\n    environment.\r\n\r\nIn addition, substitution of FOR variable references has been enhanced.\r\nYou can now use the following optional syntax:\r\n\r\n    %~I         - expands %I removing any surrounding quotes (\")\r\n    %~fI        - expands %I to a fully qualified path name\r\n    %~dI        - expands %I to a drive letter only\r\n    %~pI        - expands %I to a path only\r\n    %~nI        - expands %I to a file name only\r\n    %~xI        - expands %I to a file extension only\r\n    %~sI        - expanded path contains short names only\r\n    %~aI        - expands %I to file attributes of file\r\n    %~tI        - expands %I to date/time of file\r\n    %~zI        - expands %I to size of file\r\n    %~$PATH:I   - searches the directories listed in the PATH\r\n                   environment variable and expands %I to the\r\n                   fully qualified name of the first one found.\r\n                   If the environment variable name is not\r\n                   defined or the file is not found by the\r\n                   search, then this modifier expands to the\r\n                   empty string\r\n\r\nThe modifiers can be combined to get compound results:\r\n\r\n    %~dpI       - expands %I to a drive letter and path only\r\n    %~nxI       - expands %I to a file name and extension only\r\n    %~fsI       - expands %I to a full path name with short names only\r\n    %~dp$PATH:I - searches the directories listed in the PATH\r\n                   environment variable for %I and expands to the\r\n                   drive letter and path of the first one found.\r\n    %~ftzaI     - expands %I to a DIR like output line\r\n\r\nIn the above examples %I and PATH can be replaced by other valid\r\nvalues.  The %~ syntax is terminated by a valid FOR variable name.\r\nPicking upper case variable names like %I makes it more readable and\r\navoids confusion with the modifiers, which are not case sensitive.\r\n",
       "err": "",
       "code": 0
@@ -1690,7 +1946,7 @@
     {
       "shell": "cmd",
       "cmd": "find /?",
-      "dir": "C:\\tk\\211",
+      "dir": "C:\\tk\\243",
       "out": "Searches for a text string in a file or files.\r\n\r\nFIND [/V] [/C] [/N] [/I] [/OFF[LINE]] \"string\" [[drive:][path]filename[ ...]]\r\n\r\n  /V         Displays all lines NOT containing the specified string.\r\n  /C         Displays only the count of lines containing the string.\r\n  /N         Displays line numbers with the displayed lines.\r\n  /I         Ignores the case of characters when searching for the string.\r\n  /OFF[LINE] Do not skip files with offline attribute set.\r\n  \"string\"   Specifies the text string to find.\r\n  [drive:][path]filename\r\n             Specifies a file or files to search.\r\n\r\nIf a path is not specified, FIND searches the text typed at the prompt\r\nor piped from another command.\r\n",
       "err": "",
       "code": 0
@@ -1698,7 +1954,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr /?",
-      "dir": "C:\\tk\\212",
+      "dir": "C:\\tk\\244",
       "out": "Searches for strings in files.\r\n\r\nFINDSTR [/B] [/E] [/L] [/R] [/S] [/I] [/X] [/V] [/N] [/M] [/O] [/P] [/F:file]\r\n        [/C:string] [/G:file] [/D:dir list] [/A:color attributes] [/OFF[LINE]]\r\n        strings [[drive:][path]filename[ ...]]\r\n\r\n  /B         Matches pattern if at the beginning of a line.\r\n  /E         Matches pattern if at the end of a line.\r\n  /L         Uses search strings literally.\r\n  /R         Uses search strings as regular expressions.\r\n  /S         Searches for matching files in the current directory and all\r\n             subdirectories.\r\n  /I         Specifies that the search is not to be case-sensitive.\r\n  /X         Prints lines that match exactly.\r\n  /V         Prints only lines that do not contain a match.\r\n  /N         Prints the line number before each line that matches.\r\n  /M         Prints only the filename if a file contains a match.\r\n  /O         Prints character offset before each matching line.\r\n  /P         Skip files with non-printable characters.\r\n  /OFF[LINE] Do not skip files with offline attribute set.\r\n  /A:attr    Specifies color attribute with two hex digits. See \"color /?\"\r\n  /F:file    Reads file list from the specified file(/ stands for console).\r\n  /C:string  Uses specified string as a literal search string.\r\n  /G:file    Gets search strings from the specified file(/ stands for console).\r\n  /D:dir     Search a semicolon delimited list of directories\r\n  /Q:qflags  Quiet mode flags:\r\n             u           Suppress warning about unsupported Unicode formats\r\n  strings    Text to be searched for.\r\n  [drive:][path]filename\r\n             Specifies a file or files to search.\r\n\r\nUse spaces to separate multiple search strings unless the argument is prefixed\r\nwith /C.  For example, 'FINDSTR \"hello there\" x.y' searches for \"hello\" or\r\n\"there\" in file x.y.  'FINDSTR /C:\"hello there\" x.y' searches for\r\n\"hello there\" in file x.y.\r\n\r\nRegular expression quick reference:\r\n  .        Wildcard: any character\r\n  *        Repeat: zero or more occurrences of previous character or class\r\n  ^        Line position: beginning of line\r\n  $        Line position: end of line\r\n  [class]  Character class: any one character in set\r\n  [^class] Inverse class: any one character not in set\r\n  [x-y]    Range: any characters within the specified range\r\n  \\x       Escape: literal use of metacharacter x\r\n  \\<xyz    Word position: beginning of word\r\n  xyz\\>    Word position: end of word\r\n\r\nFor full information on FINDSTR regular expressions refer to the online Command\r\nReference.\r\n",
       "err": "",
       "code": 0
@@ -1706,7 +1962,7 @@
     {
       "shell": "cmd",
       "cmd": "sort /?",
-      "dir": "C:\\tk\\213",
+      "dir": "C:\\tk\\245",
       "out": "SORT [/R] [/+n] [/M kilobytes] [/L locale] [/REC recordbytes]\r\r\n  [[drive1:][path1]filename1] [/T [drive2:][path2]]\r\r\n  [/O [drive3:][path3]filename3]\r\r\n  /+n                         Specifies the character number, n, to\r\r\n                              begin each comparison.  /+3 indicates that\r\r\n                              each comparison should begin at the 3rd\r\r\n                              character in each line.  Lines with fewer\r\r\n                              than n characters collate before other lines.\r\r\n                              By default comparisons start at the first\r\r\n                              character in each line.\r\r\n  /L[OCALE] locale            Overrides the system default locale with\r\r\n                              the specified one.  The \"\"C\"\" locale yields\r\r\n                              the fastest collating sequence and is\r\r\n                              currently the only alternative.  The sort\r\r\n                              is always case insensitive.\r\r\n  /M[EMORY] kilobytes         Specifies amount of main memory to use for\r\r\n                              the sort, in kilobytes.  The memory size is\r\r\n                              always constrained to be a minimum of 160\r\r\n                              kilobytes.  If the memory size is specified\r\r\n                              the exact amount will be used for the sort,\r\r\n                              regardless of how much main memory is\r\r\n                              available.\r\r\n\r\r\n                              The best performance is usually achieved by\r\r\n                              not specifying a memory size.  By default the\r\r\n                              sort will be done with one pass (no temporary\r\r\n                              file) if it fits in the default maximum\r\r\n                              memory size, otherwise the sort will be done\r\r\n                              in two passes (with the partially sorted data\r\r\n                              being stored in a temporary file) such that\r\r\n                              the amounts of memory used for both the sort\r\r\n                              and merge passes are equal.  The default\r\r\n                              maximum memory size is 90% of available main\r\r\n                              memory if both the input and output are\r\r\n                              files, and 45% of main memory otherwise.\r\r\n  /REC[ORD_MAXIMUM] characters Specifies the maximum number of characters\r\r\n                              in a record (default 4096, maximum 65535).\r\r\n  /R[EVERSE]                  Reverses the sort order; that is,\r\r\n                              sorts Z to A, then 9 to 0.\r\r\n  [drive1:][path1]filename1   Specifies the file to be sorted.  If not\r\r\n                              specified, the standard input is sorted.\r\r\n                              Specifying the input file is faster than\r\r\n                              redirecting the same file as standard input.\r\r\n  /T[EMPORARY]\r\r\n    [drive2:][path2]          Specifies the path of the directory to hold\r\r\n                              the sort's working storage, in case the data\r\r\n                              does not fit in main memory.  The default is\r\r\n                              to use the system temporary directory.\r\r\n  /O[UTPUT]\r\r\n    [drive3:][path3]filename3 Specifies the file where the sorted input is\r\r\n                              to be stored.  If not specified, the data is\r\r\n                              written to the standard output.   Specifying\r\r\n                              the output file is faster than redirecting\r\r\n                              standard output to the same file.\r\r\n\r\n",
       "err": "",
       "code": 0
@@ -1714,7 +1970,7 @@
     {
       "shell": "cmd",
       "cmd": "tree /?",
-      "dir": "C:\\tk\\214",
+      "dir": "C:\\tk\\246",
       "out": "Graphically displays the folder structure of a drive or path.\r\n\r\nTREE [drive:][path] [/F] [/A]\r\n\r\n   /F   Display the names of the files in each folder.\r\n   /A   Use ASCII instead of extended characters.\r\n\r\n",
       "err": "",
       "code": 0
@@ -1722,7 +1978,7 @@
     {
       "shell": "cmd",
       "cmd": "where /?",
-      "dir": "C:\\tk\\215",
+      "dir": "C:\\tk\\247",
       "out": "\r\nWHERE [/R dir] [/Q] [/F] [/T] pattern...\r\n\r\nDescription:\r\n    Displays the location of files that match the search pattern.\r\n    By default, the search is done along the current directory and\r\n    in the paths specified by the PATH environment variable.\r\n\r\nParameter List:\r\n    /R       Recursively searches and displays the files that match the\r\n             given pattern starting from the specified directory.\r\n\r\n    /Q       Returns only the exit code, without displaying the list\r\n             of matched files. (Quiet mode)\r\n\r\n    /F       Displays the matched filename in double quotes.\r\n\r\n    /T       Displays the file size, last modified date and time for all\r\n             matched files.\r\n\r\n    pattern  Specifies the search pattern for the files to match.\r\n             Wildcards * and ? can be used in the pattern. The\r\n             \"$env:pattern\" and \"path:pattern\" formats can also be\r\n             specified, where \"env\" is an environment variable and\r\n             the search is done in the specified paths of the \"env\"\r\n             environment variable. These formats should not be used\r\n             with /R. The search is also done by appending the\r\n             extensions of the PATHEXT variable to the pattern.\r\n\r\n     /?      Displays this help message.\r\n\r\n  NOTE: The tool returns an error level of 0 if the search is\r\n        successful, of 1 if the search is unsuccessful and\r\n        of 2 for failures or errors.\r\n\r\nExamples:\r\n    WHERE /?\r\n    WHERE myfilename1 myfile????.*\r\n    WHERE $windir:*.* \r\n    WHERE /R c:\\windows *.exe *.dll *.bat  \r\n    WHERE /Q ??.??? \r\n    WHERE \"c:\\windows;c:\\windows\\system32:*.dll\"\r\n    WHERE /F /T *.dll \r\n",
       "err": "",
       "code": 0
@@ -1730,7 +1986,7 @@
     {
       "shell": "cmd",
       "cmd": "attrib /?",
-      "dir": "C:\\tk\\216",
+      "dir": "C:\\tk\\248",
       "out": "Displays or changes file attributes.\r\n\r\nATTRIB [+R | -R] [+A | -A] [+S | -S] [+H | -H] [+O | -O] [+I | -I] [+X | -X] [+P | -P] [+U | -U]\r\n       [drive:][path][filename] [/S [/D]] [/L]\r\n\r\n  +   Sets an attribute.\r\n  -   Clears an attribute.\r\n  R   Read-only file attribute.\r\n  A   Archive file attribute.\r\n  S   System file attribute.\r\n  H   Hidden file attribute.\r\n  O   Offline attribute.\r\n  I   Not content indexed file attribute.\r\n  X   No scrub file attribute.\r\n  V   Integrity attribute.\r\n  P   Pinned attribute.\r\n  U   Unpinned attribute.\r\n  B   SMR Blob attribute.\r\n  [drive:][path][filename]\r\n      Specifies a file or files for attrib to process.\r\n  /S  Processes matching files in the current folder\r\n      and all subfolders.\r\n  /D  Processes folders as well.\r\n  /L  Work on the attributes of the Symbolic Link versus\r\n      the target of the Symbolic Link\r\n\r\n",
       "err": "",
       "code": 0
@@ -1738,7 +1994,7 @@
     {
       "shell": "cmd",
       "cmd": "xcopy /?",
-      "dir": "C:\\tk\\217",
+      "dir": "C:\\tk\\249",
       "out": "Copies files and directory trees.\r\n\r\nXCOPY source [destination] [/A | /M] [/D[:date]] [/P] [/S [/E]] [/V] [/W]\r\n                           [/C] [/I] [/-I] [/Q] [/F] [/L] [/G] [/H] [/R] [/T]\r\n                           [/U] [/K] [/N] [/O] [/X] [/Y] [/-Y] [/Z] [/B] [/J]\r\n                           [/EXCLUDE:file1[+file2][+file3]...] [/COMPRESS]\r\n                           [/[-]SPARSE] [/NOCLONE]\r\n\r\n  source       Specifies the file(s) to copy.\r\n  destination  Specifies the location and/or name of new files.\r\n  /A           Copies only files with the archive attribute set,\r\n               doesn't change the attribute.\r\n  /M           Copies only files with the archive attribute set,\r\n               turns off the archive attribute.\r\n  /D:m-d-y     Copies files changed on or after the specified date.\r\n               If no date is given, copies only those files whose\r\n               source time is newer than the destination time.\r\n  /EXCLUDE:file1[+file2][+file3]...\r\n               Specifies a list of files containing strings.  Each string\r\n               should be in a separate line in the files.  When any of the\r\n               strings match any part of the absolute path of the file to be\r\n               copied, that file will be excluded from being copied.  For\r\n               example, specifying a string like \\obj\\ or .obj will exclude\r\n               all files underneath the directory obj or all files with the\r\n               .obj extension respectively.\r\n  /P           Prompts you before creating each destination file.\r\n  /S           Copies directories and subdirectories except empty ones.\r\n  /E           Copies directories and subdirectories, including empty ones.\r\n               Same as /S /E. May be used to modify /T.\r\n  /V           Verifies the size of each new file.\r\n  /W           Prompts you to press a key before copying.\r\n  /C           Continues copying even if errors occur.\r\n  /I           If destination does not exist and copying more than one file,\r\n               assumes that destination must be a directory.\r\n  /-I          If destination does not exist and copying a single specified file,\r\n               assumes that destination must be a file.\r\n  /Q           Does not display file names while copying.\r\n  /F           Displays full source and destination file names while copying.\r\n  /L           Displays files that would be copied.\r\n  /G           Allows the copying of encrypted files to destination that does\r\n               not support encryption.\r\n  /H           Copies hidden and system files also.\r\n  /R           Overwrites read-only files.\r\n  /T           Creates directory structure, but does not copy files. Does not\r\n               include empty directories or subdirectories. /T /E includes\r\n               empty directories and subdirectories.\r\n  /U           Copies only files that already exist in destination.\r\n  /K           Copies attributes. Normal Xcopy will reset read-only attributes.\r\n  /N           Copies using the generated short names.\r\n  /O           Copies file ownership and ACL information.\r\n  /X           Copies file audit settings (implies /O).\r\n  /Y           Suppresses prompting to confirm you want to overwrite an\r\n               existing destination file.\r\n  /-Y          Causes prompting to confirm you want to overwrite an\r\n               existing destination file.\r\n  /Z           Copies networked files in restartable mode.\r\n  /B           Copies the Symbolic Link itself versus the target of the link.\r\n  /J           Copies using unbuffered I/O. Recommended for very large files.\r\n  /COMPRESS    Request network compression during file transfer where\r\n               applicable.\r\n  /[-]SPARSE   Enable or disable retaining the sparse state of files during \r\n               copy. /-SPARSE overrides /SPARSE if both are provided.\r\n  /NOCLONE     Do not attempt block cloning as an optimization.\r\n\r\nThe switch /Y may be preset in the COPYCMD environment variable.\r\nThis may be overridden with /-Y on the command line.\r\n",
       "err": "",
       "code": 0
@@ -1746,7 +2002,7 @@
     {
       "shell": "cmd",
       "cmd": "tasklist /?",
-      "dir": "C:\\tk\\218",
+      "dir": "C:\\tk\\250",
       "out": "\r\nTASKLIST [/S system [/U username [/P [password]]]]\r\n         [/M [module] | /SVC | /V] [/FI filter] [/FO format] [/NH]\r\n\r\nDescription:\r\n    This tool displays a list of currently running processes on\r\n    either a local or remote machine.\r\n\r\nParameter List:\r\n   /S     system           Specifies the remote system to connect to.\r\n\r\n   /U     [domain\\]user    Specifies the user context under which\r\n                           the command should execute.\r\n\r\n   /P     [password]       Specifies the password for the given\r\n                           user context. Prompts for input if omitted.\r\n\r\n   /M     [module]         Lists all tasks currently using the given\r\n                           exe/dll name. If the module name is not\r\n                           specified all loaded modules are displayed.\r\n\r\n   /SVC                    Displays services hosted in each process.\r\n\r\n   /APPS                   Displays Store Apps and their associated processes.\r\n\r\n   /V                      Displays verbose task information.\r\n\r\n   /FI    filter           Displays a set of tasks that match a\r\n                           given criteria specified by the filter.\r\n\r\n   /FO    format           Specifies the output format.\r\n                           Valid values: \"TABLE\", \"LIST\", \"CSV\".\r\n\r\n   /NH                     Specifies that the \"Column Header\" should\r\n                           not be displayed in the output.\r\n                           Valid only for \"TABLE\" and \"CSV\" formats.\r\n\r\n   /?                      Displays this help message.\r\n\r\nFilters:\r\n    Filter Name     Valid Operators           Valid Value(s)\r\n    -----------     ---------------           --------------------------\r\n    STATUS          eq, ne                    RUNNING | SUSPENDED\r\n                                              NOT RESPONDING | UNKNOWN\r\n    IMAGENAME       eq, ne                    Image name\r\n    PID             eq, ne, gt, lt, ge, le    PID value\r\n    SESSION         eq, ne, gt, lt, ge, le    Session number\r\n    SESSIONNAME     eq, ne                    Session name\r\n    CPUTIME         eq, ne, gt, lt, ge, le    CPU time in the format\r\n                                              of hh:mm:ss.\r\n                                              hh - hours,\r\n                                              mm - minutes, ss - seconds\r\n    MEMUSAGE        eq, ne, gt, lt, ge, le    Memory usage in KB\r\n    USERNAME        eq, ne                    User name in [domain\\]user\r\n                                              format\r\n    SERVICES        eq, ne                    Service name\r\n    WINDOWTITLE     eq, ne                    Window title\r\n    MODULES         eq, ne                    DLL name\r\n\r\nNOTE: \"WINDOWTITLE\" and \"STATUS\" filters are not supported when querying\r\n      a remote machine.\r\n\r\nExamples:\r\n    TASKLIST\r\n    TASKLIST /M\r\n    TASKLIST /V /FO CSV\r\n    TASKLIST /SVC /FO LIST\r\n    TASKLIST /APPS /FI \"STATUS eq RUNNING\"\r\n    TASKLIST /M wbem*\r\n    TASKLIST /S system /FO LIST\r\n    TASKLIST /S system /U domain\\username /FO CSV /NH\r\n    TASKLIST /S system /U username /P password /FO TABLE /NH\r\n    TASKLIST /FI \"USERNAME ne NT AUTHORITY\\SYSTEM\" /FI \"STATUS eq running\"\r\n",
       "err": "",
       "code": 0
@@ -1754,7 +2010,7 @@
     {
       "shell": "cmd",
       "cmd": "taskkill /?",
-      "dir": "C:\\tk\\219",
+      "dir": "C:\\tk\\251",
       "out": "\r\nTASKKILL [/S system [/U username [/P [password]]]]\r\n         { [/FI filter] [/PID processid | /IM imagename] } [/T] [/F]\r\n\r\nDescription:\r\n    This tool is used to terminate tasks by process id (PID) or image name.\r\n\r\nParameter List:\r\n    /S    system           Specifies the remote system to connect to.\r\n\r\n    /U    [domain\\]user    Specifies the user context under which the\r\n                           command should execute.\r\n\r\n    /P    [password]       Specifies the password for the given user\r\n                           context. Prompts for input if omitted.\r\n\r\n    /FI   filter           Applies a filter to select a set of tasks.\r\n                           Allows \"*\" to be used. ex. imagename eq acme*\r\n\r\n    /PID  processid        Specifies the PID of the process to be terminated.\r\n                           Use TaskList to get the PID.\r\n\r\n    /IM   imagename        Specifies the image name of the process\r\n                           to be terminated. Wildcard '*' can be used\r\n                           to specify all tasks or image names.\r\n\r\n    /T                     Terminates the specified process and any\r\n                           child processes which were started by it.\r\n\r\n    /F                     Specifies to forcefully terminate the process(es).\r\n\r\n    /?                     Displays this help message.\r\n\r\nFilters:\r\n    Filter Name   Valid Operators           Valid Value(s)\r\n    -----------   ---------------           -------------------------\r\n    STATUS        eq, ne                    RUNNING |\r\n                                            NOT RESPONDING | UNKNOWN\r\n    IMAGENAME     eq, ne                    Image name\r\n    PID           eq, ne, gt, lt, ge, le    PID value\r\n    SESSION       eq, ne, gt, lt, ge, le    Session number.\r\n    CPUTIME       eq, ne, gt, lt, ge, le    CPU time in the format\r\n                                            of hh:mm:ss.\r\n                                            hh - hours,\r\n                                            mm - minutes, ss - seconds\r\n    MEMUSAGE      eq, ne, gt, lt, ge, le    Memory usage in KB\r\n    USERNAME      eq, ne                    User name in [domain\\]user\r\n                                            format\r\n    MODULES       eq, ne                    DLL name\r\n    SERVICES      eq, ne                    Service name\r\n    WINDOWTITLE   eq, ne                    Window title\r\n\r\n    NOTE\r\n    ----\r\n    1) Wildcard '*' for /IM switch is accepted only when a filter is applied.\r\n    2) Termination of remote processes will always be done forcefully (/F).\r\n    3) \"WINDOWTITLE\" and \"STATUS\" filters are not considered when a remote\r\n       machine is specified.\r\n\r\nExamples:\r\n    TASKKILL /IM notepad.exe\r\n    TASKKILL /PID 1230 /PID 1241 /PID 1253 /T\r\n    TASKKILL /F /IM cmd.exe /T \r\n    TASKKILL /F /FI \"PID ge 1000\" /FI \"WINDOWTITLE ne untitle*\"\r\n    TASKKILL /F /FI \"USERNAME eq NT AUTHORITY\\SYSTEM\" /IM notepad.exe\r\n    TASKKILL /S system /U domain\\username /FI \"USERNAME ne NT*\" /IM *\r\n    TASKKILL /S system /U username /P password /FI \"IMAGENAME eq note*\"\r\n",
       "err": "",
       "code": 0
@@ -1762,7 +2018,7 @@
     {
       "shell": "cmd",
       "cmd": "ping /?",
-      "dir": "C:\\tk\\220",
+      "dir": "C:\\tk\\252",
       "out": "\r\nUsage: ping [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS]\r\n            [-r count] [-s count] [[-j host-list] | [-k host-list]]\r\n            [-w timeout] [-R] [-S srcaddr] [-c compartment] [-p]\r\n            [-4] [-6] target_name\r\n\r\nOptions:\r\n    -t             Ping the specified host until stopped.\r\n                   To see statistics and continue - type Control-Break;\r\n                   To stop - type Control-C.\r\n    -a             Resolve addresses to hostnames.\r\n    -n count       Number of echo requests to send.\r\n    -l size        Send buffer size.\r\n    -f             Set Don't Fragment flag in packet (IPv4-only).\r\n    -i TTL         Time To Live.\r\n    -v TOS         Type Of Service (IPv4-only. This setting has been deprecated\r\n                   and has no effect on the type of service field in the IP\r\n                   Header).\r\n    -r count       Record route for count hops (IPv4-only).\r\n    -s count       Timestamp for count hops (IPv4-only).\r\n    -j host-list   Loose source route along host-list (IPv4-only).\r\n    -k host-list   Strict source route along host-list (IPv4-only).\r\n    -w timeout     Timeout in milliseconds to wait for each reply.\r\n    -R             Use routing header to test reverse route also (IPv6-only).\r\n                   Per RFC 5095 the use of this routing header has been\r\n                   deprecated. Some systems may drop echo requests if\r\n                   this header is used.\r\n    -S srcaddr     Source address to use.\r\n    -c compartment Routing compartment identifier.\r\n    -p             Ping a Hyper-V Network Virtualization provider address.\r\n    -4             Force using IPv4.\r\n    -6             Force using IPv6.\r\n\r\n",
       "err": "",
       "code": 0
@@ -1770,7 +2026,7 @@
     {
       "shell": "cmd",
       "cmd": "ipconfig /?",
-      "dir": "C:\\tk\\221",
+      "dir": "C:\\tk\\253",
       "out": "\r\nUSAGE:\r\n    ipconfig [/allcompartments] [/? | /all |\r\n                                 /renew [adapter] | /release [adapter] |\r\n                                 /renew6 [adapter] | /release6 [adapter] |\r\n                                 /flushdns | /displaydns | /registerdns |\r\n                                 /showclassid adapter |\r\n                                 /setclassid adapter [classid] |\r\n                                 /showclassid6 adapter |\r\n                                 /setclassid6 adapter [classid] ]\r\n\r\nwhere\r\n    adapter             Connection name\r\n                       (wildcard characters * and ? allowed, see examples)\r\n\r\n    Options:\r\n       /?               Display this help message\r\n       /all             Display full configuration information.\r\n       /release         Release the IPv4 address for the specified adapter.\r\n       /release6        Release the IPv6 address for the specified adapter.\r\n       /renew           Renew the IPv4 address for the specified adapter.\r\n       /renew6          Renew the IPv6 address for the specified adapter.\r\n       /flushdns        Purges the DNS Resolver cache.\r\n       /registerdns     Refreshes all DHCP leases and re-registers DNS names\r\n       /displaydns      Display the contents of the DNS Resolver Cache.\r\n       /showclassid     Displays all the dhcp class IDs allowed for adapter.\r\n       /setclassid      Modifies the dhcp class id.\r\n       /showclassid6    Displays all the IPv6 DHCP class IDs allowed for adapter.\r\n       /setclassid6     Modifies the IPv6 DHCP class id.\r\n\r\n\r\nThe default is to display only the IP address, subnet mask and\r\ndefault gateway for each adapter bound to TCP/IP.\r\n\r\nFor Release and Renew, if no adapter name is specified, then the IP address\r\nleases for all adapters bound to TCP/IP will be released or renewed.\r\n\r\nFor Setclassid and Setclassid6, if no ClassId is specified, then the ClassId is removed.\r\n\r\nExamples:\r\n    > ipconfig                       ... Show information\r\n    > ipconfig /all                  ... Show detailed information\r\n    > ipconfig /renew                ... renew all adapters\r\n    > ipconfig /renew EL*            ... renew any connection that has its\r\n                                         name starting with EL\r\n    > ipconfig /release *Con*        ... release all matching connections,\r\n                                         eg. \"Wired Ethernet Connection 1\" or\r\n                                             \"Wired Ethernet Connection 2\"\r\n    > ipconfig /allcompartments      ... Show information about all\r\n                                         compartments\r\n    > ipconfig /allcompartments /all ... Show detailed information about all\r\n                                         compartments\r\n",
       "err": "",
       "code": 1
@@ -1778,7 +2034,7 @@
     {
       "shell": "cmd",
       "cmd": "vol",
-      "dir": "C:\\tk\\222",
+      "dir": "C:\\tk\\254",
       "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n",
       "err": "",
       "code": 0
@@ -1786,7 +2042,7 @@
     {
       "shell": "cmd",
       "cmd": "echo.",
-      "dir": "C:\\tk\\223",
+      "dir": "C:\\tk\\255",
       "out": "\r\n",
       "err": "",
       "code": 0
@@ -1794,7 +2050,7 @@
     {
       "shell": "cmd",
       "cmd": "echo. & echo x",
-      "dir": "C:\\tk\\224",
+      "dir": "C:\\tk\\256",
       "out": " \r\nx\r\n",
       "err": "",
       "code": 0
@@ -1802,7 +2058,7 @@
     {
       "shell": "cmd",
       "cmd": "cd..",
-      "dir": "C:\\tk\\225",
+      "dir": "C:\\tk\\257",
       "out": "",
       "err": "",
       "code": 0
@@ -1810,7 +2066,7 @@
     {
       "shell": "cmd",
       "cmd": "cd \\ & cd",
-      "dir": "C:\\tk\\226",
+      "dir": "C:\\tk\\258",
       "out": "C:\\\r\n",
       "err": "",
       "code": 0
@@ -1818,7 +2074,7 @@
     {
       "shell": "cmd",
       "cmd": "cd /d C:\\Windows & cd",
-      "dir": "C:\\tk\\227",
+      "dir": "C:\\tk\\259",
       "out": "C:\\Windows\r\n",
       "err": "",
       "code": 0
@@ -1826,79 +2082,79 @@
     {
       "shell": "cmd",
       "cmd": "dir /s Documents",
-      "dir": "C:\\tk\\228",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\228\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\228\\Documents\\projects\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                43 README.md\r\n               1 File(s)             43 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            180 bytes\r\n               5 Dir(s)  31,719,346,176 bytes free\r\n",
+      "dir": "C:\\tk\\260",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\260\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\260\\Documents\\projects\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                43 README.md\r\n               1 File(s)             43 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            180 bytes\r\n               5 Dir(s)  28,271,882,240 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir *.txt /s",
-      "dir": "C:\\tk\\229",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\229\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\229\\Music\r\n\r\n12/09/2026  07:33 AM                77 playlist.txt\r\n               1 File(s)             77 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            214 bytes\r\n               0 Dir(s)  31,719,342,080 bytes free\r\n",
+      "dir": "C:\\tk\\261",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\261\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\261\\Music\r\n\r\n12/09/2026  07:33 AM                77 playlist.txt\r\n               1 File(s)             77 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            214 bytes\r\n               0 Dir(s)  28,271,878,144 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /a",
-      "dir": "C:\\tk\\230",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\230\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,337,984 bytes free\r\n",
+      "dir": "C:\\tk\\262",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\262\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/15/2026  06:17 PM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,271,874,048 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /a:h",
-      "dir": "C:\\tk\\231",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\231\r\n\r\n",
+      "dir": "C:\\tk\\263",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\263\r\n\r\n",
       "err": "File Not Found\r\n",
       "code": 1
     },
     {
       "shell": "cmd",
       "cmd": "dir /o:-n",
-      "dir": "C:\\tk\\232",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\232\r\n\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          .\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,329,792 bytes free\r\n",
+      "dir": "C:\\tk\\264",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\264\r\n\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/15/2026  06:17 PM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          .\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,271,865,856 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /o:s Documents",
-      "dir": "C:\\tk\\233",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\233\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  31,719,325,696 bytes free\r\n",
+      "dir": "C:\\tk\\265",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\265\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  28,271,861,760 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /b /s",
-      "dir": "C:\\tk\\234",
-      "out": "C:\\tk\\234\\Desktop\r\nC:\\tk\\234\\Documents\r\nC:\\tk\\234\\Downloads\r\nC:\\tk\\234\\Music\r\nC:\\tk\\234\\Pictures\r\nC:\\tk\\234\\Videos\r\nC:\\tk\\234\\Documents\\notes.txt\r\nC:\\tk\\234\\Documents\\projects\r\nC:\\tk\\234\\Documents\\todo.txt\r\nC:\\tk\\234\\Documents\\projects\\README.md\r\nC:\\tk\\234\\Downloads\\photo.jpg\r\nC:\\tk\\234\\Music\\playlist.txt\r\n",
+      "dir": "C:\\tk\\266",
+      "out": "C:\\tk\\266\\Desktop\r\nC:\\tk\\266\\Documents\r\nC:\\tk\\266\\Downloads\r\nC:\\tk\\266\\Music\r\nC:\\tk\\266\\Pictures\r\nC:\\tk\\266\\Videos\r\nC:\\tk\\266\\Documents\\notes.txt\r\nC:\\tk\\266\\Documents\\projects\r\nC:\\tk\\266\\Documents\\todo.txt\r\nC:\\tk\\266\\Documents\\projects\\README.md\r\nC:\\tk\\266\\Downloads\\photo.jpg\r\nC:\\tk\\266\\Music\\playlist.txt\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir /ad",
-      "dir": "C:\\tk\\235",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\235\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,317,504 bytes free\r\n",
+      "dir": "C:\\tk\\267",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\267\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/15/2026  06:17 PM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,271,853,568 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "dir Documents\\notes.txt",
-      "dir": "C:\\tk\\236",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\236\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n               1 File(s)             63 bytes\r\n               0 Dir(s)  31,719,313,408 bytes free\r\n",
+      "dir": "C:\\tk\\268",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\268\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n               1 File(s)             63 bytes\r\n               0 Dir(s)  28,271,849,472 bytes free\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "copy Documents\\*.txt .",
-      "dir": "C:\\tk\\237",
+      "dir": "C:\\tk\\269",
       "out": "Documents\\notes.txt\r\nDocuments\\todo.txt\r\n        2 file(s) copied.\r\n",
       "err": "",
       "code": 0
@@ -1906,7 +2162,7 @@
     {
       "shell": "cmd",
       "cmd": "copy nope.txt",
-      "dir": "C:\\tk\\238",
+      "dir": "C:\\tk\\270",
       "out": "The system cannot find the file specified.\r\n",
       "err": "",
       "code": 1
@@ -1914,7 +2170,7 @@
     {
       "shell": "cmd",
       "cmd": "del Documents\\*.txt & dir /b Documents",
-      "dir": "C:\\tk\\239",
+      "dir": "C:\\tk\\271",
       "out": "projects\r\n",
       "err": "",
       "code": 0
@@ -1922,7 +2178,7 @@
     {
       "shell": "cmd",
       "cmd": "del /q Documents\\notes.txt & dir /b Documents",
-      "dir": "C:\\tk\\240",
+      "dir": "C:\\tk\\272",
       "out": "projects\r\ntodo.txt\r\n",
       "err": "",
       "code": 0
@@ -1930,7 +2186,7 @@
     {
       "shell": "cmd",
       "cmd": "rd Documents\\projects",
-      "dir": "C:\\tk\\241",
+      "dir": "C:\\tk\\273",
       "out": "",
       "err": "The directory is not empty.\r\n",
       "code": 145
@@ -1938,7 +2194,7 @@
     {
       "shell": "cmd",
       "cmd": "rd nope",
-      "dir": "C:\\tk\\242",
+      "dir": "C:\\tk\\274",
       "out": "",
       "err": "The system cannot find the file specified.\r\n",
       "code": 2
@@ -1946,7 +2202,7 @@
     {
       "shell": "cmd",
       "cmd": "md Documents\\x & dir /b Documents",
-      "dir": "C:\\tk\\243",
+      "dir": "C:\\tk\\275",
       "out": "notes.txt\r\nprojects\r\ntodo.txt\r\nx\r\n",
       "err": "",
       "code": 0
@@ -1954,7 +2210,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents",
-      "dir": "C:\\tk\\244",
+      "dir": "C:\\tk\\276",
       "out": "",
       "err": "Access is denied.\r\n",
       "code": 1
@@ -1962,7 +2218,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt Documents\\todo.txt",
-      "dir": "C:\\tk\\245",
+      "dir": "C:\\tk\\277",
       "out": "Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\nGet-ChildItem\r\nSet-Location\r\nNew-Item\r\nCopy-Item\r\nMove-Item\r\nRemove-Item\r\n",
       "err": "\r\nDocuments\\notes.txt\r\n\r\n\r\n\r\nDocuments\\todo.txt\r\n\r\n\r\n",
       "code": 0
@@ -1970,7 +2226,7 @@
     {
       "shell": "cmd",
       "cmd": "echo %ERRORLEVEL%",
-      "dir": "C:\\tk\\246",
+      "dir": "C:\\tk\\278",
       "out": "0\r\n",
       "err": "",
       "code": 0
@@ -1978,15 +2234,15 @@
     {
       "shell": "cmd",
       "cmd": "dir nope & echo %ERRORLEVEL%",
-      "dir": "C:\\tk\\247",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\247\r\n\r\n0\r\n",
+      "dir": "C:\\tk\\279",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\279\r\n\r\n0\r\n",
       "err": "File Not Found\r\n",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "cd nope || echo failed",
-      "dir": "C:\\tk\\248",
+      "dir": "C:\\tk\\280",
       "out": "failed\r\n",
       "err": "The system cannot find the path specified.\r\n",
       "code": 0
@@ -1994,15 +2250,15 @@
     {
       "shell": "cmd",
       "cmd": "cd Documents && cd",
-      "dir": "C:\\tk\\249",
-      "out": "C:\\tk\\249\\Documents\r\n",
+      "dir": "C:\\tk\\281",
+      "out": "C:\\tk\\281\\Documents\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "set /a x=5*5",
-      "dir": "C:\\tk\\250",
+      "dir": "C:\\tk\\282",
       "out": "25",
       "err": "",
       "code": 0
@@ -2010,7 +2266,7 @@
     {
       "shell": "cmd",
       "cmd": "set /a 10/3",
-      "dir": "C:\\tk\\251",
+      "dir": "C:\\tk\\283",
       "out": "3",
       "err": "",
       "code": 0
@@ -2018,7 +2274,7 @@
     {
       "shell": "cmd",
       "cmd": "set /a 7%%3",
-      "dir": "C:\\tk\\252",
+      "dir": "C:\\tk\\284",
       "out": "",
       "err": "Missing operand.\r\n",
       "code": 1073750989
@@ -2026,7 +2282,7 @@
     {
       "shell": "cmd",
       "cmd": "set PATHEXT",
-      "dir": "C:\\tk\\253",
+      "dir": "C:\\tk\\285",
       "out": "PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL\r\n",
       "err": "",
       "code": 0
@@ -2034,15 +2290,15 @@
     {
       "shell": "cmd",
       "cmd": "set U",
-      "dir": "C:\\tk\\254",
-      "out": "USERDOMAIN=runnervmadfh8\r\nUSERDOMAIN_ROAMINGPROFILE=runnervmadfh8\r\nUSERNAME=runneradmin\r\nUSERPROFILE=C:\\Users\\runneradmin\r\n",
+      "dir": "C:\\tk\\286",
+      "out": "USERDOMAIN=runnervm97w80\r\nUSERDOMAIN_ROAMINGPROFILE=runnervm97w80\r\nUSERNAME=runneradmin\r\nUSERPROFILE=C:\\Users\\runneradmin\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "set nope",
-      "dir": "C:\\tk\\255",
+      "dir": "C:\\tk\\287",
       "out": "",
       "err": "Environment variable nope not defined\r\n",
       "code": 1
@@ -2050,7 +2306,7 @@
     {
       "shell": "cmd",
       "cmd": "echo \"quoted\"",
-      "dir": "C:\\tk\\256",
+      "dir": "C:\\tk\\288",
       "out": "\\\"quoted\\\"\r\n",
       "err": "",
       "code": 0
@@ -2058,7 +2314,7 @@
     {
       "shell": "cmd",
       "cmd": "echo a^&b",
-      "dir": "C:\\tk\\257",
+      "dir": "C:\\tk\\289",
       "out": "a&b\r\n",
       "err": "",
       "code": 0
@@ -2066,7 +2322,7 @@
     {
       "shell": "cmd",
       "cmd": "echo off & echo hi",
-      "dir": "C:\\tk\\258",
+      "dir": "C:\\tk\\290",
       "out": "hi\r\n",
       "err": "",
       "code": 0
@@ -2074,7 +2330,7 @@
     {
       "shell": "cmd",
       "cmd": "ver | find \"Windows\"",
-      "dir": "C:\\tk\\259",
+      "dir": "C:\\tk\\291",
       "out": "",
       "err": "Access denied - \\\r\n",
       "code": 1
@@ -2082,7 +2338,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt | sort",
-      "dir": "C:\\tk\\260",
+      "dir": "C:\\tk\\292",
       "out": "Buy bread\r\nCall Ayşe\r\nLearn the terminal\r\nTerminal Kadıköy\r\n",
       "err": "",
       "code": 0
@@ -2090,7 +2346,7 @@
     {
       "shell": "cmd",
       "cmd": "type Documents\\notes.txt | more",
-      "dir": "C:\\tk\\261",
+      "dir": "C:\\tk\\293",
       "out": "Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\n\r\n",
       "err": "",
       "code": 0
@@ -2098,7 +2354,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr /n bread Documents\\notes.txt",
-      "dir": "C:\\tk\\262",
+      "dir": "C:\\tk\\294",
       "out": "2:Buy bread\r\n",
       "err": "",
       "code": 0
@@ -2106,7 +2362,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr /s /i readme *",
-      "dir": "C:\\tk\\263",
+      "dir": "C:\\tk\\295",
       "out": "",
       "err": "",
       "code": 1
@@ -2114,7 +2370,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr /v bread Documents\\notes.txt",
-      "dir": "C:\\tk\\264",
+      "dir": "C:\\tk\\296",
       "out": "Terminal Kadıköy\r\nCall Ayşe\r\nLearn the terminal\r\n",
       "err": "",
       "code": 0
@@ -2122,7 +2378,7 @@
     {
       "shell": "cmd",
       "cmd": "findstr nope Documents\\notes.txt",
-      "dir": "C:\\tk\\265",
+      "dir": "C:\\tk\\297",
       "out": "",
       "err": "",
       "code": 1
@@ -2130,7 +2386,7 @@
     {
       "shell": "cmd",
       "cmd": "tasklist /fi \"imagename eq nope.exe\"",
-      "dir": "C:\\tk\\266",
+      "dir": "C:\\tk\\298",
       "out": "",
       "err": "ERROR: Invalid argument/option - 'eq'.\r\nType \"TASKLIST /?\" for usage.\r\n",
       "code": 1
@@ -2138,7 +2394,7 @@
     {
       "shell": "cmd",
       "cmd": "taskkill /im nope.exe",
-      "dir": "C:\\tk\\267",
+      "dir": "C:\\tk\\299",
       "out": "",
       "err": "ERROR: The process \"nope.exe\" not found.\r\n",
       "code": 128
@@ -2146,7 +2402,7 @@
     {
       "shell": "cmd",
       "cmd": "where nope",
-      "dir": "C:\\tk\\268",
+      "dir": "C:\\tk\\300",
       "out": "",
       "err": "INFO: Could not find files for the given pattern(s).\r\n",
       "code": 1
@@ -2154,7 +2410,7 @@
     {
       "shell": "cmd",
       "cmd": "where cmd",
-      "dir": "C:\\tk\\269",
+      "dir": "C:\\tk\\301",
       "out": "C:\\Windows\\System32\\cmd.exe\r\n",
       "err": "",
       "code": 0
@@ -2162,7 +2418,7 @@
     {
       "shell": "cmd",
       "cmd": "echo hi > Documents",
-      "dir": "C:\\tk\\270",
+      "dir": "C:\\tk\\302",
       "out": "",
       "err": "Access is denied.\r\n",
       "code": 1
@@ -2170,7 +2426,7 @@
     {
       "shell": "cmd",
       "cmd": "echo hi 2> nul",
-      "dir": "C:\\tk\\271",
+      "dir": "C:\\tk\\303",
       "out": "hi \r\n",
       "err": "",
       "code": 0
@@ -2178,15 +2434,15 @@
     {
       "shell": "cmd",
       "cmd": "dir nope 2>nul",
-      "dir": "C:\\tk\\272",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\272\r\n\r\n",
+      "dir": "C:\\tk\\304",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\304\r\n\r\n",
       "err": "",
       "code": 1
     },
     {
       "shell": "cmd",
       "cmd": "dir nope > nul",
-      "dir": "C:\\tk\\273",
+      "dir": "C:\\tk\\305",
       "out": "",
       "err": "File Not Found\r\n",
       "code": 1
@@ -2194,15 +2450,15 @@
     {
       "shell": "cmd",
       "cmd": "dir nope > out.txt 2>&1 & type out.txt",
-      "dir": "C:\\tk\\274",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\274\r\n\r\nFile Not Found\r\n",
+      "dir": "C:\\tk\\306",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\306\r\n\r\nFile Not Found\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "title test",
-      "dir": "C:\\tk\\275",
+      "dir": "C:\\tk\\307",
       "out": "",
       "err": "",
       "code": 0
@@ -2210,7 +2466,7 @@
     {
       "shell": "cmd",
       "cmd": "color /?",
-      "dir": "C:\\tk\\276",
+      "dir": "C:\\tk\\308",
       "out": "Sets the default console foreground and background colors.\r\n\r\nCOLOR [attr]\r\n\r\n  attr        Specifies color attribute of console output\r\n\r\nColor attributes are specified by TWO hex digits -- the first\r\ncorresponds to the background; the second the foreground.  Each digit\r\ncan be any of the following values:\r\n\r\n    0 = Black       8 = Gray\r\n    1 = Blue        9 = Light Blue\r\n    2 = Green       A = Light Green\r\n    3 = Aqua        B = Light Aqua\r\n    4 = Red         C = Light Red\r\n    5 = Purple      D = Light Purple\r\n    6 = Yellow      E = Light Yellow\r\n    7 = White       F = Bright White\r\n\r\nIf no argument is given, this command restores the color to what it was\r\nwhen CMD.EXE started.  This value either comes from the current console\r\nwindow, the /T command line switch or from the DefaultColor registry\r\nvalue.\r\n\r\nThe COLOR command sets ERRORLEVEL to 1 if an attempt is made to execute\r\nthe COLOR command with a foreground and background color that are the\r\nsame.\r\n\r\nExample: \"COLOR fc\" produces light red on bright white\r\n",
       "err": "",
       "code": 1
@@ -2218,15 +2474,15 @@
     {
       "shell": "cmd",
       "cmd": "pushd Documents & cd & popd & cd",
-      "dir": "C:\\tk\\277",
-      "out": "C:\\tk\\277\\Documents\r\nC:\\tk\\277\r\n",
+      "dir": "C:\\tk\\309",
+      "out": "C:\\tk\\309\\Documents\r\nC:\\tk\\309\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "if 1==1 echo eq",
-      "dir": "C:\\tk\\278",
+      "dir": "C:\\tk\\310",
       "out": "eq\r\n",
       "err": "",
       "code": 0
@@ -2234,7 +2490,7 @@
     {
       "shell": "cmd",
       "cmd": "if /i A==a echo same",
-      "dir": "C:\\tk\\279",
+      "dir": "C:\\tk\\311",
       "out": "same\r\n",
       "err": "",
       "code": 0
@@ -2242,7 +2498,7 @@
     {
       "shell": "cmd",
       "cmd": "if \"%USERNAME%\"==\"\" echo empty",
-      "dir": "C:\\tk\\280",
+      "dir": "C:\\tk\\312",
       "out": "",
       "err": "",
       "code": 0
@@ -2250,7 +2506,7 @@
     {
       "shell": "cmd",
       "cmd": "for %f in (Documents\\*.txt) do @echo %f",
-      "dir": "C:\\tk\\281",
+      "dir": "C:\\tk\\313",
       "out": "Documents\\notes.txt\r\nDocuments\\todo.txt\r\n",
       "err": "",
       "code": 0
@@ -2258,7 +2514,7 @@
     {
       "shell": "cmd",
       "cmd": "for /l %i in (1,1,3) do @echo %i",
-      "dir": "C:\\tk\\282",
+      "dir": "C:\\tk\\314",
       "out": "1\r\n2\r\n3\r\n",
       "err": "",
       "code": 0
@@ -2266,7 +2522,7 @@
     {
       "shell": "cmd",
       "cmd": "for /d %d in (*) do @echo %d",
-      "dir": "C:\\tk\\283",
+      "dir": "C:\\tk\\315",
       "out": "Desktop\r\nDocuments\r\nDownloads\r\nMusic\r\nPictures\r\nVideos\r\n",
       "err": "",
       "code": 0
@@ -2274,7 +2530,7 @@
     {
       "shell": "cmd",
       "cmd": "for /f \"tokens=1\" %a in (Documents\\todo.txt) do @echo %a",
-      "dir": "C:\\tk\\284",
+      "dir": "C:\\tk\\316",
       "out": "",
       "err": "\\\"tokens=1\\\" was unexpected at this time.\r\n",
       "code": 1
@@ -2282,23 +2538,23 @@
     {
       "shell": "cmd",
       "cmd": "attrib +r Documents\\notes.txt & attrib Documents\\notes.txt",
-      "dir": "C:\\tk\\285",
-      "out": "A    R               C:\\tk\\285\\Documents\\notes.txt\r\n",
+      "dir": "C:\\tk\\317",
+      "out": "A    R               C:\\tk\\317\\Documents\\notes.txt\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "attrib",
-      "dir": "C:\\tk\\286",
-      "out": "File not found - C:\\tk\\286\\*.*\r\n",
+      "dir": "C:\\tk\\318",
+      "out": "File not found - C:\\tk\\318\\*.*\r\n",
       "err": "",
       "code": 0
     },
     {
       "shell": "cmd",
       "cmd": "xcopy Documents\\notes.txt bak\\",
-      "dir": "C:\\tk\\287",
+      "dir": "C:\\tk\\319",
       "out": "Documents\\notes.txt\r\n1 File(s) copied\r\n",
       "err": "",
       "code": 0
@@ -2306,7 +2562,7 @@
     {
       "shell": "cmd",
       "cmd": "ren nope x",
-      "dir": "C:\\tk\\288",
+      "dir": "C:\\tk\\320",
       "out": "",
       "err": "The system cannot find the file specified.\r\n",
       "code": 1
@@ -2314,7 +2570,7 @@
     {
       "shell": "cmd",
       "cmd": "move nope x",
-      "dir": "C:\\tk\\289",
+      "dir": "C:\\tk\\321",
       "out": "",
       "err": "The system cannot find the file specified.\r\n",
       "code": 1
@@ -2322,7 +2578,7 @@
     {
       "shell": "cmd",
       "cmd": "mkdir \"a b\" & dir /b",
-      "dir": "C:\\tk\\290",
+      "dir": "C:\\tk\\322",
       "out": "Desktop\r\nDocuments\r\nDownloads\r\nMusic\r\nPictures\r\nVideos\r\n",
       "err": "",
       "code": 0
@@ -2330,7 +2586,7 @@
     {
       "shell": "cmd",
       "cmd": "echo %CD:~0,2%",
-      "dir": "C:\\tk\\291",
+      "dir": "C:\\tk\\323",
       "out": "C:\r\n",
       "err": "",
       "code": 0
@@ -2338,7 +2594,7 @@
     {
       "shell": "cmd",
       "cmd": "echo %USERPROFILE:Users=U%",
-      "dir": "C:\\tk\\292",
+      "dir": "C:\\tk\\324",
       "out": "C:\\U\\runneradmin\r\n",
       "err": "",
       "code": 0
@@ -2346,7 +2602,7 @@
     {
       "shell": "cmd",
       "cmd": "exit 5",
-      "dir": "C:\\tk\\293",
+      "dir": "C:\\tk\\325",
       "out": "",
       "err": "",
       "code": 5
@@ -2354,7 +2610,7 @@
     {
       "shell": "cmd",
       "cmd": "exit /b",
-      "dir": "C:\\tk\\294",
+      "dir": "C:\\tk\\326",
       "out": "",
       "err": "",
       "code": 0
@@ -2362,7 +2618,7 @@
     {
       "shell": "cmd",
       "cmd": "cmd /c echo inner",
-      "dir": "C:\\tk\\295",
+      "dir": "C:\\tk\\327",
       "out": "inner\"\r\n",
       "err": "",
       "code": 0
@@ -2370,7 +2626,7 @@
     {
       "shell": "cmd",
       "cmd": "start /?",
-      "dir": "C:\\tk\\296",
+      "dir": "C:\\tk\\328",
       "out": "Starts a separate window to run a specified program or command.\r\n\r\nSTART [\"title\"] [/D path] [/I] [/MIN] [/MAX] [/SEPARATE | /SHARED]\r\n      [/LOW | /NORMAL | /HIGH | /REALTIME | /ABOVENORMAL | /BELOWNORMAL]\r\n      [/NODE <NUMA node>] [/AFFINITY <hex affinity mask>] [/WAIT] [/B]\r\n      [/MACHINE <x86|amd64|arm|arm64>][command/program] [parameters]\r\n\r\n    \"title\"     Title to display in window title bar.\r\n    path        Starting directory.\r\n    B           Start application without creating a new window. The\r\n                application has ^C handling ignored. Unless the application\r\n                enables ^C processing, ^Break is the only way to interrupt\r\n                the application.\r\n    I           The new environment will be the original environment passed\r\n                to the cmd.exe and not the current environment.\r\n    MIN         Start window minimized.\r\n    MAX         Start window maximized.\r\n    SEPARATE    Start 16-bit Windows program in separate memory space.\r\n    SHARED      Start 16-bit Windows program in shared memory space.\r\n    LOW         Start application in the IDLE priority class.\r\n    NORMAL      Start application in the NORMAL priority class.\r\n    HIGH        Start application in the HIGH priority class.\r\n    REALTIME    Start application in the REALTIME priority class.\r\n    ABOVENORMAL Start application in the ABOVENORMAL priority class.\r\n    BELOWNORMAL Start application in the BELOWNORMAL priority class.\r\n    NODE        Specifies the preferred Non-Uniform Memory Architecture (NUMA)\r\n                node as a decimal integer.\r\n    AFFINITY    Specifies the processor affinity mask as a hexadecimal number.\r\n                The process is restricted to running on these processors.\r\n\r\n                The affinity mask is interpreted differently when /AFFINITY and\r\n                /NODE are combined.  Specify the affinity mask as if the NUMA\r\n                node's processor mask is right shifted to begin at bit zero.\r\n                The process is restricted to running on those processors in\r\n                common between the specified affinity mask and the NUMA node.\r\n                If no processors are in common, the process is restricted to\r\n                running on the specified NUMA node.\r\n    WAIT        Start application and wait for it to terminate.\r\n    MACHINE     Specifies the machine architecture of the application process.\r\n\r\n    command/program\r\n                If it is an internal cmd command or a batch file then\r\n                the command processor is run with the /K switch to cmd.exe.\r\n                This means that the window will remain after the command\r\n                has been run.\r\n\r\n                If it is not an internal cmd command or batch file then\r\n                it is a program and will run as either a windowed application\r\n                or a console application.\r\n\r\n    parameters  These are the parameters passed to the command/program.\r\n\r\nNOTE: The SEPARATE and SHARED options are not supported on 64-bit platforms.\r\n\r\nSpecifying /NODE allows processes to be created in a way that leverages memory\r\nlocality on NUMA systems.  For example, two processes that communicate with\r\neach other heavily through shared memory can be created to share the same\r\npreferred NUMA node in order to minimize memory latencies.  They allocate\r\nmemory from the same NUMA node when possible, and they are free to run on\r\nprocessors outside the specified node.\r\n\r\n    start /NODE 1 application1.exe\r\n    start /NODE 1 application2.exe\r\n\r\nThese two processes can be further constrained to run on specific processors\r\nwithin the same NUMA node.  In the following example, application1 runs on the\r\nlow-order two processors of the node, while application2 runs on the next two\r\nprocessors of the node.  This example assumes the specified node has at least\r\nfour logical processors.  Note that the node number can be changed to any valid\r\nnode number for that computer without having to change the affinity mask.\r\n\r\n    start /NODE 1 /AFFINITY 0x3 application1.exe\r\n    start /NODE 1 /AFFINITY 0xc application2.exe\r\n\r\nIf Command Extensions are enabled, external command invocation\r\nthrough the command line or the START command changes as follows:\r\n\r\nnon-executable files may be invoked through their file association just\r\n    by typing the name of the file as a command.  (e.g.  WORD.DOC would\r\n    launch the application associated with the .DOC file extension).\r\n    See the ASSOC and FTYPE commands for how to create these\r\n    associations from within a command script.\r\n\r\nWhen executing an application that is a 32-bit GUI application, CMD.EXE\r\n    does not wait for the application to terminate before returning to\r\n    the command prompt.  This new behavior does NOT occur if executing\r\n    within a command script.\r\n\r\nWhen executing a command line whose first token is the string \"CMD \"\r\n    without an extension or path qualifier, then \"CMD\" is replaced with\r\n    the value of the COMSPEC variable.  This prevents picking up CMD.EXE\r\n    from the current directory.\r\n\r\nWhen executing a command line whose first token does NOT contain an\r\n    extension, then CMD.EXE uses the value of the PATHEXT\r\n    environment variable to determine which extensions to look for\r\n    and in what order.  The default value for the PATHEXT variable\r\n    is:\r\n\r\n        .COM;.EXE;.BAT;.CMD\r\n\r\n    Notice the syntax is the same as the PATH variable, with\r\n    semicolons separating the different elements.\r\n\r\nWhen searching for an executable, if there is no match on any extension,\r\nthen looks to see if the name matches a directory name.  If it does, the\r\nSTART command launches the Explorer on that path.  If done from the\r\ncommand line, it is the equivalent to doing a CD /D to that path.\r\n",
       "err": "",
       "code": 1
@@ -2378,7 +2634,7 @@
     {
       "shell": "cmd",
       "cmd": "doskey /?",
-      "dir": "C:\\tk\\297",
+      "dir": "C:\\tk\\329",
       "out": "Edits command lines, recalls Windows commands, and creates macros.\r\n\r\nDOSKEY [/REINSTALL] [/LISTSIZE=size] [/MACROS[:ALL | :exename]]\r\n  [/HISTORY] [/INSERT | /OVERSTRIKE] [/EXENAME=exename] [/MACROFILE=filename]\r\n  [macroname=[text]]\r\n\r\n  /REINSTALL          Installs a new copy of Doskey.\r\n  /LISTSIZE=size      Sets size of command history buffer.\r\n  /MACROS             Displays all Doskey macros.\r\n  /MACROS:ALL         Displays all Doskey macros for all executables which have\r\n                      Doskey macros.\r\n  /MACROS:exename     Displays all Doskey macros for the given executable.\r\n  /HISTORY            Displays all commands stored in memory.\r\n  /INSERT             Specifies that new text you type is inserted in old text.\r\n  /OVERSTRIKE         Specifies that new text overwrites old text.\r\n  /EXENAME=exename    Specifies the executable.\r\n  /MACROFILE=filename Specifies a file of macros to install.\r\n  macroname           Specifies a name for a macro you create.\r\n  text                Specifies commands you want to record.\r\n\r\nUP and DOWN ARROWS recall commands; ESC clears command line; F7 displays\r\ncommand history; ALT+F7 clears command history; F8 searches command\r\nhistory; F9 selects a command by number; ALT+F10 clears macro definitions.\r\n\r\nThe following are some special codes in Doskey macro definitions:\r\n$T     Command separator.  Allows multiple commands in a macro.\r\n$1-$9  Batch parameters.  Equivalent to %1-%9 in batch programs.\r\n$*     Symbol replaced by everything following macro name on command line.\r\n",
       "err": "",
       "code": 0
@@ -2386,7 +2642,7 @@
     {
       "shell": "cmd",
       "cmd": "date /?",
-      "dir": "C:\\tk\\298",
+      "dir": "C:\\tk\\330",
       "out": "Displays or sets the date.\r\n\r\nDATE [/T | date]\r\n\r\nType DATE without parameters to display the current date setting and\r\na prompt for a new one.  Press ENTER to keep the same date.\r\n\r\nIf Command Extensions are enabled the DATE command supports\r\nthe /T switch which tells the command to just output the\r\ncurrent date, without prompting for a new date.\r\n",
       "err": "",
       "code": 1
@@ -2394,7 +2650,7 @@
     {
       "shell": "cmd",
       "cmd": "time /?",
-      "dir": "C:\\tk\\299",
+      "dir": "C:\\tk\\331",
       "out": "Displays or sets the system time.\r\n\r\nTIME [/T | time]\r\n\r\nType TIME with no parameters to display the current time setting and a prompt\r\nfor a new one.  Press ENTER to keep the same time.\r\n\r\nIf Command Extensions are enabled the TIME command supports\r\nthe /T switch which tells the command to just output the\r\ncurrent time, without prompting for a new time.\r\n",
       "err": "",
       "code": 1
@@ -2402,7 +2658,7 @@
     {
       "shell": "cmd",
       "cmd": "pause /?",
-      "dir": "C:\\tk\\300",
+      "dir": "C:\\tk\\332",
       "out": "Suspends processing of a batch program and displays the message\r\n    Press any key to continue . . . ",
       "err": "",
       "code": 1
