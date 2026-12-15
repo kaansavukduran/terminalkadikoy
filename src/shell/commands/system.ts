@@ -404,12 +404,18 @@ def('man', async (ctx) => {
   const args = ctx.args.filter((a) => !/^\d$/.test(a));
   if (args[0] === '-k' || ctx.name === 'apropos') {
     const kw = (args[0] === '-k' ? args[1] : args[0]) ?? '';
-    const hits = Object.entries(MANPAGES).filter(([n, p]) => n.includes(kw) || p.desc.toLowerCase().includes(kw.toLowerCase()));
-    if (!hits.length) {
-      ctx.out(`${kw}: nothing appropriate.\n`);
+    if (!kw) {
+      ctx.err(gnu(ctx) ? 'apropos what?\n' : 'usage: apropos [-afk] [-C file] [-M path] [-m path] [-O outkey] [-S arch]\n\t       [-s section] expression ...\n');
       return 1;
     }
-    for (const [n, p] of hits.sort()) ctx.out(`${n} (${p.section ?? 1})${' '.repeat(Math.max(1, 15 - n.length))}- ${p.desc}\n`);
+    // only the pages of programs this system has (pbcopy is not on Linux)
+    const hits = Object.entries(MANPAGES).filter(([n, p]) => hasPage(sh, n) && (n.includes(kw) || p.desc.toLowerCase().includes(kw.toLowerCase())));
+    if (!hits.length) {
+      ctx.out(`${kw}: nothing appropriate.\n`);
+      return gnu(ctx) ? 16 : 1;
+    }
+    // man-db: the name and section fill 20 columns, then " - "
+    for (const [n, p] of hits.sort()) ctx.out(gnu(ctx) ? `${`${n} (${p.section ?? 1})`.padEnd(20)} - ${p.desc}\n` : `${n} (${p.section ?? 1})${' '.repeat(Math.max(1, 15 - n.length))}- ${p.desc}\n`);
     return 0;
   }
   if (!args.length) {
@@ -418,9 +424,7 @@ def('man', async (ctx) => {
   }
   const name = args[0];
   const page = MANPAGES[name];
-  const d = registry.get(name);
-  const installed = !!d && (d.builtin ? !gnu(ctx) : !!sh.which(name));
-  if (!page || (!installed && name !== 'man' && !(name in BUILTIN_PAGES))) {
+  if (!hasPage(sh, name)) {
     ctx.err(`No manual entry for ${name}\n`);
     return gnu(ctx) ? 16 : 1;
   }
@@ -431,6 +435,14 @@ def('man', async (ctx) => {
 });
 def('apropos', (ctx) => registry.get('man')!.fn({ ...ctx, name: 'apropos' }));
 const BUILTIN_PAGES = { bash: 1, zsh: 1 };
+/** a manual page shows only for a program this system has */
+function hasPage(sh: Ctx['sh'], name: string) {
+  if (!MANPAGES[name]) return false;
+  const d = registry.get(name);
+  const isGnu = sh.opt.flavor === 'gnu';
+  const installed = !!d && (d.builtin ? !isGnu : !!sh.which(name));
+  return installed || name === 'man' || name in BUILTIN_PAGES;
+}
 
 function renderMan(name: string, p: (typeof MANPAGES)[string], cols: number, isGnu: boolean): string {
   const w = Math.min(cols, 100);

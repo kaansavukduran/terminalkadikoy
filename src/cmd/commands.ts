@@ -982,9 +982,9 @@ const RC_USAGE =
   '    For more usage information run ROBOCOPY /?\n\n' +
   '                                                          \n' +
   '****  /MIR can DELETE files as well as copy them !\n';
-// the order of the Options line (real output). /NJS is shown there; its place among /NDL /NFL /S is a guess.
+// the order of the Options line (real output).
 // /NJH hides the whole header, so its place never shows
-const RC_ORDER = ['/l', '/ndl', '/nfl', '/njs', '/s', '/e', '/dcopy:da', '/copy:dat', '/purge', '/mir', '/mov', '/move', '/np'];
+const RC_ORDER = ['/ndl', '/nfl', '/njs', '/l', '/s', '/e', '/dcopy:da', '/copy:dat', '/purge', '/mir', '/mov', '/move', '/np'];
 const RC_KNOWN = new Set([...RC_ORDER, '/njh', '/njs']);
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1037,7 +1037,7 @@ cmd(['robocopy'], {
     if (flags.has('/e')) flags.add('/s');
     if (move) flags.add('/mov');
     const list = flags.has('/l');
-    const optText = [...(specs.length || bad >= 0 || list ? [] : ['*.*']), ...RC_ORDER.filter((f) => flags.has(f) && f !== '/move' && !(f === '/mov' && move)).map((f) => f.toUpperCase()).flatMap((f) => (f === '/COPY:DAT' || f === '/DCOPY:DA' ? [] : [f]))];
+    const optText = [...(specs.length || bad >= 0 ? [] : ['*.*']), ...RC_ORDER.filter((f) => flags.has(f) && f !== '/move' && !(f === '/mov' && move)).map((f) => f.toUpperCase()).flatMap((f) => (f === '/COPY:DAT' || f === '/DCOPY:DA' ? [] : [f]))];
     // /DCOPY:DA and /COPY:DAT are the defaults; they come after /S /E and before /PURGE (real output)
     const at = optText.findIndex((f) => ['/PURGE', '/MIR', '/MOV', '/NP'].includes(f));
     optText.splice(at < 0 ? optText.length : at, 0, '/DCOPY:DA', '/COPY:DAT');

@@ -303,6 +303,11 @@ export function createFs(spec: SystemSpec): VFS {
   fs.asRoot = false;
   fs.user = spec.user;
   fs.group = spec.user;
+  // macOS and Arch: umask 022, so new files are rw-r--r-- and folders rwxr-xr-x
+  if (spec.os === 'macos' || spec.unix === 'arch') {
+    fs.fileMode = 0o644;
+    fs.dirMode = 0o755;
+  }
   const folders = spec.os === 'linux' ? ['Desktop', 'Documents', 'Downloads', 'Music', 'Pictures', 'Public', 'Templates', 'Videos'] : ['Desktop', 'Documents', 'Downloads', 'Library', 'Movies', 'Music', 'Pictures', 'Public'];
   for (const f of folders) {
     fs.mkdir(`${home}/${f}`);
@@ -439,6 +444,8 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     // /etc/skel/.bashrc of Arch
     sh.aliases.set('ls', 'ls --color=auto');
     sh.aliases.set('grep', 'grep --color=auto');
+    // Arch: UMASK 022 in /etc/login.defs, so new files are rw-r--r--
+    sh.umask = 0o022;
     return sh;
   }
   if (spec.unix === 'fedora') {

@@ -729,6 +729,7 @@ export const CURRICULUM: Module[] = [
           ty('find arsiv -name "*.txt"', '`-name` ada göre arar. `*` "herhangi bir yazı" demektir. Deseni tırnak içine yaz.', '`-name` searches by name. `*` means "any text". Put the pattern in quotes.'),
           task('`arsiv` içindeki bütün `.jpg` dosyalarını bul.', 'Find all `.jpg` files in `arsiv`.', (c) => /^find /.test(line(c)) && /tatil\.jpg/.test(c.last?.out ?? '') && /dugun\.jpg/.test(c.last?.out ?? '') && !/rapor/.test(c.last?.out ?? ''), [['`find arsiv -name "*.jpg"`', '`find arsiv -name "*.jpg"`']], 'find arsiv -name "*.jpg"'),
           ty('find arsiv -type d', '`-type d` sadece klasörleri (directory), `-type f` sadece dosyaları (file) bulur.', '`-type d` finds only folders (directories), `-type f` only files.'),
+          ex('**locate** dosyaları bir veri tabanında arar; `find` gibi klasörleri gezmez, bu yüzden çok hızlıdır. Veri tabanı günde bir kez güncellenir, yeni dosyaları hemen bulamaz. {{Ubuntu\'da `locate` kurulu gelmez: `sudo apt install plocate`. Simülatörde `locate` yok.|macOS\'ta `locate` vardır ama veri tabanı kapalı gelir. macOS\'ta dosya aramak için Spotlight\'ın komutu `mdfind` kullanılır.}}', '**locate** searches for files in a database; it does not walk through folders like `find`, so it is very fast. The database is updated once a day, so new files are not found at once. {{On Ubuntu, `locate` is not installed: `sudo apt install plocate`. The simulator has no `locate`.|On macOS, `locate` exists but its database is off. To search for files on macOS, use `mdfind`, the command of Spotlight.}}'),
           quiz(
             "`find arsiv -type d` ne bulur?",
             "What does `find arsiv -type d` find?",
@@ -1111,6 +1112,153 @@ export const CURRICULUM: Module[] = [
   },
 ];
 
+// ================================================================ v1.45: planned commands that had no lesson
+// They are added at the end of their modules, so the earlier lesson ids keep their places.
+const CRON_FILE = (c: CheckCtx) => c.sh.fs.lookup(`/var/spool/cron/crontabs/kaan`)?.content ?? c.sh.fs.lookup(`/var/at/tabs/kaan`)?.content ?? '';
+const EXTRA_LESSONS: Record<string, Module['lessons']> = {
+  m5: [
+    {
+      id: 'm5.l2',
+      title: t('Komutun adını bilmiyorsan: apropos', 'When you do not know the name: apropos'),
+      steps: [
+        ex('`man` bir komutun adını bilirsen yardım verir. Adı bilmiyorsan `apropos` kullan. `apropos` kılavuz sayfalarının kısa açıklamalarında bir sözcük arar.', '`man` helps when you know the name of a command. When you do not know the name, use `apropos`. `apropos` searches for a word in the short descriptions of the manual pages.'),
+        ty('apropos copy', 'Kopyalama yapan komutları ara.', 'Search for the commands that copy.'),
+        ex('Her satırda komutun adı, parantez içinde kılavuz bölümü ve kısa açıklama vardır. `(1)` normal kullanıcı komutları bölümüdür. Gerçek sistemde liste daha uzundur. Simülatör yalnız kendi kılavuz sayfalarını gösterir.', 'Each line has the name, the manual section in brackets and a short description. `(1)` is the section of user commands. On a real system the list is longer. The simulator shows only its own manual pages.'),
+        task('`apropos` ile dosya veya klasör **silen** (remove) komutu bul.', 'Use `apropos` to find the command that **removes** files or folders.', (c) => ran(c, /^apropos (-k )?remove$/) && ok(c), [['İngilizce sözcüğü ara: `remove`', 'Search for the English word: `remove`'], ['`apropos remove`', '`apropos remove`']], 'apropos remove'),
+        ty('apropos zzzz', 'Eşleşme olmazsa ne olur?', 'What happens when nothing matches?'),
+        quiz(
+          'Bir komutun adını bilmiyorsun, yalnız ne yaptığını biliyorsun. Hangi komutu kullanırsın?',
+          'You do not know the name of a command, only what it does. Which command do you use?',
+          [['`apropos sözcük`', '`apropos word`'], ['`man sözcük`', '`man word`'], ['`which sözcük`', '`which word`']],
+          0,
+          '`apropos` açıklamalarda arar. `man` ve `which` komutun adını ister.',
+          '`apropos` searches the descriptions. `man` and `which` need the name of the command.',
+        ),
+      ],
+    },
+  ],
+  m7: [
+    {
+      id: 'm7.l4',
+      title: t('xargs: satırları argümana çevirmek', 'xargs: turning lines into arguments'),
+      setup: (fs, home) => files(fs, home, { 'klasorler.txt': 'resimler\nbelgeler\nmuzik\n', 'a.txt': 'bir\niki\n', 'b.txt': 'üç\n' }),
+      steps: [
+        ex('Boru (`|`) bir komutun çıktısını öbür komutun **girdisine** verir. Bazı komutlar girdi okumaz, yalnız **argüman** alır. Örnek: `mkdir`, `rm`, `touch`. `xargs` girdideki sözcükleri okur ve onları komuta argüman olarak verir.', 'A pipe (`|`) gives the output of a command to the **input** of the next command. Some commands do not read input, they only take **arguments**. Examples: `mkdir`, `rm`, `touch`. `xargs` reads the words of its input and gives them to a command as arguments.'),
+        ty('ls *.txt | xargs wc -l', '`ls` dosya adlarını yazar. `xargs` bu adları `wc -l` komutuna verir.', '`ls` prints the file names. `xargs` gives these names to `wc -l`.'),
+        ty('cat klasorler.txt | xargs -n1 echo klasör:', '`-n1`: komutu her sözcük için ayrı çalıştırır.', '`-n1`: runs the command once for each word.'),
+        ty('cat klasorler.txt | xargs -t echo', '`-t`: çalıştırmadan önce komutu yazar. Ne olacağını görmek için kullan.', '`-t`: prints the command before it runs it. Use it to see what will happen.'),
+        task('`klasorler.txt` dosyasındaki her ad için bir klasör oluştur. `xargs` ve `mkdir` kullan.', 'Create a folder for each name in `klasorler.txt`. Use `xargs` and `mkdir`.', (c) => ['resimler', 'belgeler', 'muzik'].every((d) => c.isDir(d)) && ran(c, /xargs/), [['`cat klasorler.txt | xargs ...`', '`cat klasorler.txt | xargs ...`'], ['`cat klasorler.txt | xargs mkdir`', '`cat klasorler.txt | xargs mkdir`']], 'cat klasorler.txt | xargs mkdir'),
+        ty('ls -d */', 'Klasörlere bak.', 'Look at the folders.'),
+        ex('**Dikkat:** `xargs` sözcükleri boşlukta ayırır. Adında boşluk olan dosyada `find . -print0 | xargs -0` kullan. `xargs rm` komutunu önce `-t` veya `echo` ile dene.', '**Careful:** `xargs` splits words at spaces. For file names with spaces, use `find . -print0 | xargs -0`. Try `xargs rm` first with `-t` or `echo`.'),
+        quiz(
+          '`cat liste.txt | mkdir` neden klasör oluşturmaz?',
+          'Why does `cat liste.txt | mkdir` not create folders?',
+          [['`mkdir` girdi okumaz; adları argüman olarak ister. `xargs mkdir` gerekir', '`mkdir` does not read input; it wants the names as arguments. You need `xargs mkdir`'], ['`cat` dosyayı okuyamaz', '`cat` cannot read the file'], ['Boru yalnız `grep` ile çalışır', 'Pipes work only with `grep`']],
+          0,
+          '`xargs` girdiyi argümana çevirir.',
+          '`xargs` turns input into arguments.',
+        ),
+      ],
+    },
+  ],
+  m9: [
+    {
+      id: 'm9.l3',
+      title: t('Sahiplik ve yeni dosya izni: chown, umask', 'Ownership and the mode of new files: chown, umask'),
+      setup: (fs, home) => files(fs, home, { 'rapor.txt': 'aylık rapor\n' }),
+      steps: [
+        ty('ls -l rapor.txt', 'Üçüncü ve dördüncü sütun dosyanın **sahibi** ve **grubudur**.', 'The third and the fourth columns are the **owner** and the **group** of the file.'),
+        ex('`chown` (change owner) dosyanın sahibini değiştirir. Biçim: `chown KULLANICI dosya` veya `chown KULLANICI:GRUP dosya`.', '`chown` (change owner) changes the owner of a file. Form: `chown USER file` or `chown USER:GROUP file`.'),
+        ty('chown root rapor.txt', 'Dosyayı `root` kullanıcısına vermeyi dene.', 'Try to give the file to the user `root`.'),
+        ex('`Operation not permitted`: normal kullanıcı bir dosyayı başka kullanıcıya veremez. Bunu yalnız yönetici yapar.', '`Operation not permitted`: a normal user cannot give a file to another user. Only the administrator can do this.'),
+        task('Dosyanın sahibini `sudo` ile `root` yap.', 'Make `root` the owner of the file with `sudo`.', (c) => c.sh.fs.lookup(c.sh.abs(`${c.home}/rapor.txt`))?.owner === 'root', [['Komutun önüne `sudo` yaz.', 'Put `sudo` before the command.'], ['`sudo chown root rapor.txt`', '`sudo chown root rapor.txt`']], 'sudo chown root rapor.txt'),
+        ty('ls -l rapor.txt', 'Sahip artık `root`.', 'The owner is now `root`.'),
+        ex('Yeni dosyanın izinlerini **umask** belirler. umask, izinlerden **çıkarılan** bitlerdir. Yeni dosya `666` (rw-rw-rw-), yeni klasör `777` izniyle başlar; umask bunlardan çıkarılır.\n- umask `022` → dosya `644` (rw-r--r--)\n- umask `002` → dosya `664` (rw-rw-r--)\n- umask `077` → dosya `600` (rw-------)', '**umask** sets the permissions of new files. The umask is the bits that are **removed**. A new file starts at `666` (rw-rw-rw-), a new folder at `777`; the umask is removed from these.\n- umask `022` → file `644` (rw-r--r--)\n- umask `002` → file `664` (rw-rw-r--)\n- umask `077` → file `600` (rw-------)'),
+        ty('umask', 'Şu anki umask değerine bak.', 'Look at the current umask.'),
+        task('umask değerini `077` yap. Sonra `ozel.txt` dosyasını oluştur. Dosya izni `rw-------` olmalı.', 'Set the umask to `077`. Then create the file `ozel.txt`. Its mode must be `rw-------`.', (c) => (c.sh.fs.lookup(c.sh.abs(`${c.home}/ozel.txt`))?.mode ?? 0) === 0o600, [['`umask 077`', '`umask 077`'], ['Sonra `touch ozel.txt`', 'Then `touch ozel.txt`']], 'umask 077\ntouch ozel.txt'),
+        ty('ls -l ozel.txt', 'Yalnız sen okuyup yazabilirsin. umask yalnız bu terminal için geçerlidir; kalıcı yapmak için başlangıç dosyasına yazılır.', 'Only you can read and write it. The umask applies only to this terminal; to keep it, put it in the start-up file.'),
+        quiz(
+          'umask `022` iken yeni bir dosyanın izni nedir?',
+          'With umask `022`, what is the mode of a new file?',
+          [['`rw-r--r--` (644)', '`rw-r--r--` (644)'], ['`rwxr-xr-x` (755)', '`rwxr-xr-x` (755)'], ['`rw-rw-rw-` (666)', '`rw-rw-rw-` (666)']],
+          0,
+          '`666 - 022 = 644`. Dosyalar `x` izniyle başlamaz; `755` klasörler içindir.',
+          '`666 - 022 = 644`. Files do not start with `x`; `755` is for folders.',
+        ),
+      ],
+    },
+  ],
+  m11: [
+    {
+      id: 'm11.l2',
+      title: t('JSON okumak: jq', 'Reading JSON: jq'),
+      setup: (fs, home) => files(fs, home, { 'kisi.json': '{"ad": "Ayşe", "sehir": "İzmir", "yas": 31, "diller": ["Türkçe", "İngilizce"]}\n' }),
+      steps: [
+        ex('**JSON** programların veri alışverişinde kullandığı bir metin biçimidir. `jq` JSON verisini okur, süzer ve düzenli yazar.{{ Ubuntu\'da `jq` kurulu gelmez.| macOS 15 ve sonrasında `jq` kurulu gelir.}}', '**JSON** is a text format that programs use to exchange data. `jq` reads, filters and prints JSON data neatly.{{ On Ubuntu, `jq` is not installed by default.| On macOS 15 and later, `jq` is installed.}}'),
+        ty('{{sudo apt install jq|jq --version}}', '{{`jq` programını kur.|`jq` sürümüne bak.}}', '{{Install `jq`.|Look at the `jq` version.}}'),
+        ty('cat kisi.json', 'Dosya tek satırdır. Okuması zordur.', 'The file is one line. It is hard to read.'),
+        ty('jq . kisi.json', '`.` filtresi veriyi olduğu gibi, girintili ve renkli yazar.', 'The `.` filter prints the data as it is, indented and in color.'),
+        ty("jq '.sehir' kisi.json", '`.ad` gibi bir filtre tek bir alanı alır. Metin tırnak içinde gelir.', 'A filter like `.ad` takes one field. Text comes in quotes.'),
+        ty("jq -r '.sehir' kisi.json", '`-r` (raw) metni tırnaksız yazar. Betiklerde bunu kullan.', '`-r` (raw) prints text without quotes. Use it in scripts.'),
+        task('`diller` listesinin her öğesini tırnaksız, ayrı satırlarda yaz.', 'Print each item of the `diller` list without quotes, on separate lines.', (c) => !!c.last && /^jq /.test(line(c)) && ok(c) && c.last.out.replace(/\x1b\[[0-9;]*m/g, '') === 'Türkçe\nİngilizce\n', [['Listenin öğeleri: `.diller[]`', 'The items of a list: `.diller[]`'], ["`jq -r '.diller[]' kisi.json`", "`jq -r '.diller[]' kisi.json`"]], "jq -r '.diller[]' kisi.json"),
+        quiz(
+          "`jq '.ad' kisi.json` ile `jq -r '.ad' kisi.json` arasındaki fark nedir?",
+          "What is the difference between `jq '.ad' kisi.json` and `jq -r '.ad' kisi.json`?",
+          [['`-r` metni tırnaksız yazar', '`-r` prints the text without quotes'], ['`-r` dosyayı siler', '`-r` deletes the file'], ['Fark yoktur', 'There is no difference']],
+          0,
+          'JSON metni `"Ayşe"` olarak yazar. `-r` yalnız `Ayşe` yazar.',
+          'JSON writes text as `"Ayşe"`. `-r` prints only `Ayşe`.',
+        ),
+      ],
+    },
+  ],
+  m12: [
+    {
+      id: 'm12.l3',
+      title: t('Satır satır okumak: while read', 'Reading line by line: while read'),
+      setup: (fs, home) => files(fs, home, { 'isimler.txt': 'Ayşe\nMehmet\nZeynep\n' }),
+      steps: [
+        ex('`for` bir listeyi döner. Bir **dosyayı satır satır** okumak için `while read` kullan:\n\n`while read SATIR; do KOMUTLAR; done < dosya`\n\n`read` her turda bir satırı `SATIR` değişkenine koyar. Dosya bitince döngü durur.', '`for` loops over a list. To read **a file line by line**, use `while read`:\n\n`while read LINE; do COMMANDS; done < file`\n\nOn each turn, `read` puts one line into the variable `LINE`. The loop stops at the end of the file.'),
+        ty('while read ad; do echo "Merhaba $ad"; done < isimler.txt', 'Her ad için bir selam yaz.', 'Print a greeting for each name.', ['while read ad; do echo "Hello $ad"; done < isimler.txt']),
+        ty('n=0; while [ $n -lt 3 ]; do n=$((n+1)); echo "Tur $n"; done', '`while` bir koşul doğru olduğu sürece de döner. `$((n+1))` sayı hesabıdır.', '`while` also loops while a condition is true. `$((n+1))` does arithmetic.', ['n=0; while [ $n -lt 3 ]; do n=$((n+1)); echo "Turn $n"; done']),
+        task('`isimler.txt` dosyasındaki her ad için `AD.txt` adında boş bir dosya oluştur. Örnek: `Ayşe.txt`.', 'For each name in `isimler.txt`, create an empty file named `NAME.txt`. Example: `Ayşe.txt`.', (c) => ['Ayşe', 'Mehmet', 'Zeynep'].every((n) => c.exists(`${n}.txt`)) && ran(c, /while/), [['`while read ad; do ...; done < isimler.txt`', '`while read ad; do ...; done < isimler.txt`'], ['`while read ad; do touch "$ad.txt"; done < isimler.txt`', '`while read ad; do touch "$ad.txt"; done < isimler.txt`']], 'while read ad; do touch "$ad.txt"; done < isimler.txt'),
+        ex('**Not:** `\"$ad\"` gibi değişkeni tırnak içinde yaz. Tırnak olmazsa, boşluklu bir ad iki ayrı sözcük olur.', '**Note:** Put the variable in quotes, like `\"$ad\"`. Without quotes, a name with a space becomes two words.'),
+        quiz(
+          '`while read ad; do ...; done < isimler.txt` döngüsü kaç kez döner?',
+          'How many times does `while read ad; do ...; done < isimler.txt` loop?',
+          [['Dosyadaki satır sayısı kadar', 'Once for each line of the file'], ['Bir kez', 'Once'], ['Sonsuza kadar', 'Forever']],
+          0,
+          '`read` dosya bitince başarısız olur ve döngü durur.',
+          '`read` fails at the end of the file and the loop stops.',
+        ),
+      ],
+    },
+    {
+      id: 'm12.l4',
+      title: t('Zamanlanmış işler: crontab', 'Scheduled jobs: crontab'),
+      steps: [
+        ex('**cron** komutları belirli zamanlarda kendiliğinden çalıştıran bir hizmettir. Her kullanıcının bir **crontab** tablosu vardır.\n\n**Simülatör notu:** Tablo saklanır ama işler çalışmaz. Simülatörde cron hizmeti yoktur.', '**cron** is a service that runs commands by itself at set times. Each user has a **crontab** table.\n\n**Simulator note:** The table is kept, but the jobs do not run. The simulator has no cron service.'),
+        ty('crontab -l', 'Tabloyu listele. Henüz tablo yok.', 'List the table. There is no table yet.'),
+        ex('Her satır 5 zaman alanı ve bir komuttur:\n\n`dakika saat gün ay haftanın-günü komut`\n\n- `*` her değer demektir.\n- `0 9 * * 1` → her pazartesi 09:00\n- `*/15 * * * *` → her 15 dakikada\n- Haftanın günü: `0` pazar, `1` pazartesi … `6` cumartesi', 'Each line is 5 time fields and a command:\n\n`minute hour day month weekday command`\n\n- `*` means every value.\n- `0 9 * * 1` → every Monday at 09:00\n- `*/15 * * * *` → every 15 minutes\n- Weekday: `0` Sunday, `1` Monday … `6` Saturday'),
+        ty("echo '0 9 * * 1 echo haftalik-toplanti' > isler.txt", 'İş satırını bir dosyaya yaz.', 'Write the job line into a file.'),
+        ty('crontab isler.txt', '`crontab DOSYA` tabloyu bu dosyayla değiştirir. Komut başarılıysa bir şey yazmaz.', '`crontab FILE` replaces the table with this file. When it succeeds, it prints nothing.'),
+        ty('crontab -l', 'Tablo artık bu işi içerir. Tabloyu düzenlemek için `crontab -e` kullanılır; `crontab -e` bir düzenleyici açar.', 'The table now has this job. To edit the table, use `crontab -e`; it opens an editor.'),
+        task("Tabloyu, her gün saat 07:30'da `~/yedek.sh` betiğini çalıştıran tek bir işle değiştir.", 'Replace the table with one job that runs `~/yedek.sh` every day at 07:30.', (c) => /^30 0?7 \* \* \* \S*yedek\.sh\s*$/m.test(CRON_FILE(c)), [['Zaman alanları: `30 7 * * *`', 'The time fields: `30 7 * * *`'], ["`echo '30 7 * * * ~/yedek.sh' > isler.txt` ve sonra `crontab isler.txt`", "`echo '30 7 * * * ~/yedek.sh' > isler.txt` then `crontab isler.txt`"]], "echo '30 7 * * * ~/yedek.sh' > isler.txt\ncrontab isler.txt"),
+        ty('crontab -r', '`crontab -r` tablonun tamamını soru sormadan siler. **Dikkat:** `-r` ile `-e` klavyede yan yanadır.', '`crontab -r` deletes the whole table without a question. **Careful:** `-r` and `-e` are next to each other on the keyboard.'),
+        quiz(
+          '`0 9 * * 1` ne zaman çalışır?',
+          'When does `0 9 * * 1` run?',
+          [['Her pazartesi 09:00', 'Every Monday at 09:00'], ['Her gün 01:09', 'Every day at 01:09'], ['Her ayın 9. günü', 'On the 9th day of every month']],
+          0,
+          'Sıra: dakika (0), saat (9), gün (*), ay (*), haftanın günü (1 = pazartesi).',
+          'The order: minute (0), hour (9), day (*), month (*), weekday (1 = Monday).',
+        ),
+      ],
+    },
+  ],
+};
+for (const m of CURRICULUM) m.lessons.push(...(EXTRA_LESSONS[m.id] ?? []));
+
 /** Planned modules, shown in the menu as "coming soon". */
 export const NEXT_MODULES: T[] = [
 ];
@@ -1186,7 +1334,9 @@ export function modulesFor(os: Track): Module[] {
   if (os === 'arch' || os === 'fedora') {
     // the apt lesson (m11) is replaced by the distribution's own package manager; their own differences module replaces m26
     const linux = withoutConsole(retext(modulesFor('linux').filter((m) => m.id !== 'm11' && m.id !== 'm26'), DISTRO_TEXT[os]));
-    return os === 'arch' ? [...ARCH, ARCH_DIFF, ...linux] : [...FEDORA, FEDORA_DIFF, ...linux];
+    // Arch has no cron by default (cronie is a separate package): no crontab lesson there
+    const own = os === 'arch' ? linux.map((m) => ({ ...m, lessons: m.lessons.filter((l) => l.id !== 'm12.l4') })) : linux;
+    return os === 'arch' ? [...ARCH, ARCH_DIFF, ...own] : [...FEDORA, FEDORA_DIFF, ...own];
   }
   if (os === 'nu') return got('NU');
   if (os === 'gitbash') return got('GITBASH');

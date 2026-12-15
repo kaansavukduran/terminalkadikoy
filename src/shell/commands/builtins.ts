@@ -555,6 +555,12 @@ B('set', (ctx) => {
 });
 
 B('umask', (ctx) => {
+  if (ctx.args[0] === '-S') {
+    const allow = 0o777 & ~ctx.sh.umask;
+    const part = (who: string, sh: number) => `${who}=${(allow >> sh) & 4 ? 'r' : ''}${(allow >> sh) & 2 ? 'w' : ''}${(allow >> sh) & 1 ? 'x' : ''}`;
+    ctx.out(`${part('u', 6)},${part('g', 3)},${part('o', 0)}\n`);
+    return 0;
+  }
   if (ctx.args[0]) {
     ctx.sh.umask = parseInt(ctx.args[0], 8) & 0o777;
     return 0;

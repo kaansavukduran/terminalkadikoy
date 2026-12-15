@@ -241,8 +241,11 @@ export class LessonRunner {
       } catch {
         passed = false;
       }
-      const sol = this.solutionLines;
-      if (!passed && sol && norm(r.line) === sol[sol.length - 1] && r.code === 0) passed = true;
+      // the shown solution always passes: with the "Run it" button, and also when the learner
+      // types it (all its lines, in order). A check that wants `./x.sh` on its own line must not
+      // fail a learner who typed the solution `chmod +x x.sh && ./x.sh`.
+      const sol = this.solutionLines ?? this.cmd(s.solution).split('\n').map(norm);
+      if (!passed && r.code === 0 && norm(r.line) === sol[sol.length - 1] && sol.slice(0, -1).every((l) => this.runs.some((x) => norm(x.line) === l))) passed = true;
       if (passed) this.success();
       else if (r.line.trim()) {
         this.feedback = { kind: 'info', text: 'notYet' };

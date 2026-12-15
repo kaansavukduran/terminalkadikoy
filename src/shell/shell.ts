@@ -142,7 +142,14 @@ export class Shell {
   positional: string[] = [];
   lastCode = 0;
   pid = 2000 + Math.floor(Math.random() * 3000);
-  umask = 0o002;
+  /** the umask lives in the file system: new files get 666 and folders 777 minus these bits */
+  get umask() {
+    return 0o777 & ~this.fs.dirMode;
+  }
+  set umask(v: number) {
+    this.fs.fileMode = 0o666 & ~v;
+    this.fs.dirMode = 0o777 & ~v;
+  }
   root = false;
   interrupted = false;
   write: (s: string) => void = () => {};
@@ -1234,8 +1241,13 @@ export class Shell {
     const result: string[] = [];
     for (const f of fields) {
       if (!f.length && !hadQuote) continue;
-      const hasGlob = split && f.some((ch) => !ch.q && '*?['.includes(ch.c));
+      // `[` starts a pattern only with a closing `]` after it: a lone `[` (the test command) is text
+      const open = f.findIndex((ch) => !ch.q && ch.c === '[');
+      const closed = open >= 0 && f.some((ch, k) => k > open + 1 && !ch.q && ch.c === ']');
+      const hasGlob = split && (f.some((ch) => !ch.q && '*?'.includes(ch.c)) || closed);
       const text = f.map((ch) => ch.c).join('');
+      // zsh: an unclosed `[` inside a longer word is an error ("a[b"); bash keeps it as text
+      if (split && open >= 0 && !closed && f.length > 1 && this.opt.name === 'zsh' && !hasGlob) throw new ZshNoMatch(text, 'bad pattern');
       if (hasGlob) {
         const pattern = f.map((ch) => (ch.q && '*?[]\\'.includes(ch.c) ? '\\' + ch.c : ch.c)).join('');
         const matches = this.glob(pattern);
@@ -1290,8 +1302,8 @@ export class Shell {
 }
 
 export class ZshNoMatch extends Error {
-  constructor(public pattern: string) {
-    super(`no matches found: ${pattern}`);
+  constructor(public pattern: string, why = 'no matches found') {
+    super(`${why}: ${pattern}`);
   }
 }
 

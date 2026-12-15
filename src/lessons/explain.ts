@@ -80,7 +80,10 @@ export const DICT: Record<string, CmdInfo> = {
   ln: { d: t('bağlantı (link) oluşturur', 'creates a link'), o: { '-s': t('sembolik bağlantı oluşturur', 'creates a symbolic link') } },
   diff: { d: t('iki dosyanın farkını yazar', 'prints the difference of two files'), o: { '-u': t('birleşik biçimde yazar', 'prints in unified format') } },
   tee: { d: t('girdiyi hem ekrana hem dosyaya yazar', 'writes the input to the screen and to a file'), o: { '-a': t('dosyanın sonuna ekler', 'adds to the end of the file') } },
-  xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command') },
+  xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command'), o: { '-n1': t('komutu her sözcük için ayrı çalıştırır', 'runs the command once for each word'), '-t': t('çalıştırmadan önce komutu yazar', 'prints the command before it runs it'), '-0': t('adları boşlukta değil NUL karakterinde ayırır (find -print0 ile)', 'splits the names at NUL, not at spaces (with find -print0)'), '-I': t('`{}` yerine her satırı koyar', 'puts each line in place of `{}`') } },
+  apropos: { d: t('kılavuz sayfalarının açıklamalarında bir sözcük arar', 'searches for a word in the descriptions of the manual pages') },
+  umask: { d: t('yeni dosya ve klasörlerden çıkarılan izin bitlerini gösterir veya ayarlar', 'shows or sets the permission bits removed from new files and folders'), o: { '-S': t('izin verilenleri harflerle yazar', 'prints the allowed permissions as letters') } },
+  read: { d: t('bir satır okur ve değişkene koyar', 'reads one line and puts it into a variable'), o: { '-r': t('ters eğik çizgiyi düz harf sayar', 'takes backslashes as plain letters'), '-p': t('önce bir soru yazar', 'prints a prompt first') } },
   crontab: { d: t('zamanlanmış görev tablosunu gösterir (-l), düzenler (-e) veya bir dosyadan kurar', 'shows (-l), edits (-e) or installs from a file the table of scheduled jobs') },
   jq: { d: t('JSON verisinden alan seçer, süzer ve biçimler', 'selects, filters and formats fields of JSON data'), o: { '-r': t('metinleri tırnaksız yazar', 'prints strings without quotes'), '-c': t('her sonucu tek satırda yazar', 'prints each result on one line'), '-n': t('girdi okumaz; null ile başlar', 'reads no input; starts with null'), '-s': t('tüm girdiyi tek bir diziye toplar', 'collects all input into one array'), '-e': t('son sonuca göre çıkış kodu verir', 'sets the exit status from the last result') } },
   exit: { d: t('kabuktan çıkar', 'leaves the shell') },
@@ -255,6 +258,12 @@ export function explainLine(line: string): Part[] {
     if (afterRedir) {
       parts.push({ text: w, kind: 'arg', info: t('yönlendirmenin dosyası', 'the file of the redirection') });
       afterRedir = false;
+      continue;
+    }
+    // the options of xargs and sudo come before the command they run
+    if (atCmd && (cmd === 'xargs' || cmd === 'sudo') && /^-/.test(w)) {
+      const o = DICT[cmd]?.o?.[w];
+      parts.push({ text: w, kind: 'opt', info: o ?? t('seçenek: komutun davranışını değiştirir', 'option: it changes how the command works') });
       continue;
     }
     if (atCmd) {

@@ -1241,10 +1241,19 @@ def({
   examples: [['Get-Alias', 'Lists all aliases.'], ['Get-Alias ls', 'Shows what ls means.'], ['Get-Alias -Definition Get-ChildItem', 'Shows the aliases of Get-ChildItem.']],
   params: [{ name: 'Name', pos: 0 }, { name: 'Definition' }],
   run: (b, c) => {
-    const re = b.has('Name') ? wild(str(b.get('Name'))) : null;
     const dre = b.has('Definition') ? wild(str(b.get('Definition'))) : null;
-    const out = [...c.sh.aliases].filter(([a, t]) => (!re || re.test(a)) && (!dre || dre.test(t))).sort((x, y) => sortNames(x[0], y[0])).map(([a, t]) => commandInfo(`${a} -> ${t}`, 'Alias', '', ''));
-    if (re && !out.length && !hasWild(str(b.get('Name')))) c.error(new PsError(`This command cannot find a matching alias because an alias with the name '${str(b.get('Name'))}' does not exist.`, 'ObjectNotFound', str(b.get('Name')), 'ItemNotFoundException', 'ItemNotFoundException,Microsoft.PowerShell.Commands.GetAliasCommand'));
+    const all = [...c.sh.aliases].filter(([, t]) => !dre || dre.test(t)).sort((x, y) => sortNames(x[0], y[0]));
+    const show = (list: [string, string][]) => list.map(([a, t]) => commandInfo(`${a} -> ${t}`, 'Alias', '', ''));
+    if (!b.has('Name')) return show(all);
+    // each name in the order given (Get-Alias gsv, sasv)
+    const names = ([] as unknown[]).concat(b.get('Name') as never).map((n) => str(n));
+    const out: ReturnType<typeof show> = [];
+    for (const n of names) {
+      const re = wild(n);
+      const hit = all.filter(([a]) => re.test(a));
+      if (!hit.length && !hasWild(n)) c.error(new PsError(`This command cannot find a matching alias because an alias with the name '${n}' does not exist.`, 'ObjectNotFound', n, 'ItemNotFoundException', 'ItemNotFoundException,Microsoft.PowerShell.Commands.GetAliasCommand'));
+      out.push(...show(hit));
+    }
     return out;
   },
 });

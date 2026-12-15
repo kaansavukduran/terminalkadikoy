@@ -11,6 +11,11 @@ const STATE = new Set(['rcs', 'norcs', 'interactive', 'login', 'monitor', 'shins
 const clean = (s: string) => s.split('\n').filter((l) => l && !STATE.has(l)).join('\n');
 
 const CASES = [
+  // `[` alone is the test command, not a pattern
+  '[ 1 -lt 3 ] && echo ok',
+  'n=0; while [ $n -lt 3 ]; do n=$((n+1)); echo "Tur $n"; done',
+  'echo [; echo [ ]',
+  'umask; umask -S; umask 077; umask; umask -S',
   'setopt',
   'setopt autocd; setopt',
   'setopt AUTO_CD no_nomatch; setopt',

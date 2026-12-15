@@ -19,6 +19,11 @@ const FILES: Record<string, string> = {
 };
 
 const CASES: string[] = [
+  // umask: the bits it removes from new files (666) and folders (777)
+  'umask',
+  'umask -S',
+  'umask 077; umask; umask -S; touch u.txt; mkdir ud; ls -ld u.txt ud | cut -c1-10',
+  'umask 022; touch v.txt; mkdir vd; ls -ld v.txt vd | cut -c1-10',
   'ls',
   'ls nope',
   'ls dir1',

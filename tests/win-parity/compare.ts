@@ -30,6 +30,8 @@ function norm(s: string, dir: string) {
   // old runs: the removed 5.1 $PSStyle error left its blank line before the next error
   return unprefix(clean).replace(/^\n(?=\S+ : )/, '')
     .split(dir).join('C:\\Users\\kaan')
+    // the runner image gets Windows updates: the build revision changes
+    .replace(/(Microsoft Windows \[Version 10\.0\.\d+)\.\d+\]/g, '$1.x]')
     // per-user services carry a random suffix for each logon session
     .replace(/((?:Svc|Service|UserService)_)[0-9a-f]{4,6}\b/g, '$1xxxxx')
     // whoami prints the computer name in lower case
