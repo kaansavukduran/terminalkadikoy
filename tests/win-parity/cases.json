@@ -384,6 +384,11 @@
     "robocopy Documents bak /E /XYZ /L",
     "robocopy Documents bak /NJS & echo %errorlevel%",
     "robocopy Documents bak /S /NFL /NDL /NJS /L",
-    "robocopy Documents bak /NP /NJS /MIR /L"
+    "robocopy Documents bak /NP /NJS /MIR /L",
+    "(echo @echo off& echo goto son& echo echo atlandi& echo :son& echo echo son)> g.bat & g.bat",
+    "(echo @echo off& echo echo alt)> alt.bat & (echo @echo off& echo alt.bat& echo echo yazilmaz)> ana2.bat & ana2.bat",
+    "(echo @echo off& echo echo alt)> alt.bat & (echo @echo off& echo call alt.bat& echo echo geri geldi)> ana.bat & ana.bat",
+    "(echo @echo off& echo goto nerede& echo echo x)> y.bat & y.bat",
+    "type Documents\\notes.txt | more"
   ]
 }
