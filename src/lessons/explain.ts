@@ -81,6 +81,7 @@ export const DICT: Record<string, CmdInfo> = {
   diff: { d: t('iki dosyanın farkını yazar', 'prints the difference of two files'), o: { '-u': t('birleşik biçimde yazar', 'prints in unified format') } },
   tee: { d: t('girdiyi hem ekrana hem dosyaya yazar', 'writes the input to the screen and to a file'), o: { '-a': t('dosyanın sonuna ekler', 'adds to the end of the file') } },
   xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command') },
+  crontab: { d: t('zamanlanmış görev tablosunu gösterir (-l), düzenler (-e) veya bir dosyadan kurar', 'shows (-l), edits (-e) or installs from a file the table of scheduled jobs') },
   exit: { d: t('kabuktan çıkar', 'leaves the shell') },
   source: { d: t('bir betiği bu kabukta çalıştırır', 'runs a script in this shell') },
   tmux: { d: t('terminal çoklayıcı: oturum, pencere ve bölme açar', 'terminal multiplexer: opens sessions, windows and panes') },

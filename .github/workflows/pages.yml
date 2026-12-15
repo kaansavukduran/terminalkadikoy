@@ -24,8 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # fish 3.7 for tests/fish-parity.test.ts, zsh 5.9 for tests/zsh-parity.test.ts (dash and bash are on the runner already)
-      - run: sudo apt-get install -y --no-install-recommends fish zsh
+      # fish 3.7, zsh 5.9 and cron for the parity tests (dash and bash are on the runner already)
+      - run: sudo apt-get install -y --no-install-recommends fish zsh cron
       # parity tests compare the simulator with the real bash on the runner
       - run: npm test
       - run: npm run build

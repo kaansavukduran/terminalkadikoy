@@ -490,9 +490,19 @@ B('read', async (ctx) => {
     else if (o === '-r') continue;
   }
   let line: string | null;
+  let eof = false;
   if (ctx.inTTY) {
     line = await sh.host.readLine(prompt, silent);
     if (silent) ctx.out('\n');
+  } else if (ctx.cursor) {
+    // a pipe or a < file: each read takes the next line
+    const rest = ctx.stdin.slice(ctx.cursor.pos);
+    if (!rest) return 1;
+    const nl = rest.indexOf('\n');
+    line = nl < 0 ? rest : rest.slice(0, nl);
+    ctx.cursor.pos += nl < 0 ? rest.length : nl + 1;
+    // bash: a last line without a newline is read, but read fails
+    if (nl < 0) eof = true;
   } else {
     const nl = ctx.stdin.indexOf('\n');
     line = ctx.stdin ? (nl < 0 ? ctx.stdin : ctx.stdin.slice(0, nl)) : null;
@@ -501,7 +511,7 @@ B('read', async (ctx) => {
   const names = args.length ? args : ['REPLY'];
   const parts = line.trim().split(/\s+/);
   names.forEach((n, i) => sh.setVar(n, i === names.length - 1 ? parts.slice(i).join(' ') : parts[i] ?? ''));
-  return 0;
+  return eof ? 1 : 0;
 });
 
 B('shift', (ctx) => {

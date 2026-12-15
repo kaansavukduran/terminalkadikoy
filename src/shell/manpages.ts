@@ -466,8 +466,13 @@ export const MANPAGES: Record<string, ManPage> = {
   },
   xargs: {
     desc: 'build and execute command lines from standard input',
-    synopsis: ['xargs [-n max-args] [command [initial-arguments]]'],
-    body: ['xargs reads words from standard input and runs the command with them as arguments.'],
+    synopsis: ['xargs [OPTION]... COMMAND [INITIAL-ARGS]...'],
+    body: ['xargs reads items from standard input and runs the command with them as arguments. -n N: at most N items for each command. -I R: run the command once for each line and put the line in place of R. -0: items end with a null character (find -print0).'],
+  },
+  crontab: {
+    desc: 'maintain crontab files for individual users',
+    synopsis: ['crontab [ -u user ] file', 'crontab [ -u user ] [ -i ] { -e | -l | -r }'],
+    body: ['crontab installs, shows or removes the table of jobs that cron runs at set times. Each line has five time fields (minute, hour, day of month, month, day of week) and a command. -l shows the table, -e edits it, -r removes it. In Terminal Kadıköy the table is kept, but no job runs: there is no cron daemon.'],
   },
   seq: {
     desc: 'print a sequence of numbers',

@@ -173,6 +173,8 @@ export type Node =
   | { t: 'while'; cond: Node; body: Node; until: boolean }
   | { t: 'func'; name: string; body: Node }
   | { t: 'group'; body: Node; subshell: boolean }
+  /** a compound command with redirections after it: { ...; } 2>&1, done > file */
+  | { t: 'redir'; body: Node; redirs: Redir[] }
   | { t: 'case'; word: string; items: { pats: string[]; body: Node }[] };
 
 const RESERVED = new Set(['then', 'elif', 'else', 'fi', 'do', 'done', '}', 'in', 'esac']);
@@ -264,6 +266,23 @@ function parseToks(toks: Tok[]): Node {
   }
 
   function command(terms: string[]): Node {
+    const n = command0(terms);
+    if (n.t === 'simple' || n.t === 'func') return n;
+    const redirs: Redir[] = [];
+    for (;;) {
+      const t = peek();
+      if (!(t && t.t === 'op' && ['>', '>>', '<', '>&', '&>'].includes(t.v))) break;
+      p++;
+      const tgt = peek();
+      if (!tgt) throw new ShellSyntaxError('newline');
+      if (tgt.t !== 'w') throw new ShellSyntaxError(tokText(tgt));
+      p++;
+      redirs.push({ fd: t.fd ?? (t.v === '<' ? 0 : 1), op: t.v as Redir['op'], target: tgt.v });
+    }
+    return redirs.length ? { t: 'redir', body: n, redirs } : n;
+  }
+
+  function command0(terms: string[]): Node {
     const t = peek();
     if (!t) throw new IncompleteInput();
     if (t.t === 'op' && t.v === '(') {

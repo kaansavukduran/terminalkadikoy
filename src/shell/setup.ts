@@ -10,6 +10,7 @@ import './commands/net';
 import './commands/bsd';
 import './commands/obsd';
 import './commands/ssh';
+import './commands/cron';
 import './commands/archive';
 import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
@@ -95,7 +96,7 @@ const OS_RELEASE: Record<'ubuntu' | 'arch' | 'fedora', string> = {
 };
 
 /** Ubuntu's programs that Arch and Fedora do not have */
-const UBUNTU_ONLY = ['apt', 'apt-get', 'dpkg'];
+const UBUNTU_ONLY = ['apt', 'apt-get', 'dpkg', 'crontab'];
 
 /** /etc/skel/.bashrc of Arch Linux */
 const ARCH_BASHRC = `#

@@ -34,6 +34,7 @@ export interface Ctx {
   sh: Shell;
   args: string[];
   stdin: string;
+  cursor?: { pos: number };
   out(s: string): void;
   err(s: string): void;
   isTTY: boolean;
@@ -655,6 +656,7 @@ export class Shell {
           let buf = '';
           code = await this.exec(n.cmds[i], {
             stdin: input,
+            cursor: i === 0 ? io.cursor : { pos: 0 },
             out: last ? io.out : (s) => (buf += s),
             err: io.err,
             isTTY: last ? io.isTTY : false,
@@ -746,6 +748,8 @@ export class Shell {
         }
         return 0;
       }
+      case 'redir':
+        return this.applyRedirs(n.redirs, io, (rio) => this.exec(n.body, rio));
       case 'group': {
         if (n.subshell) {
           const saved = { cwd: this.cwd, vars: new Map(this.vars) };
@@ -819,6 +823,7 @@ export class Shell {
       if (r.op === '<') {
         try {
           rio.stdin = this.fs.readFile(path);
+          rio.cursor = { pos: 0 };
           rio.inTTY = false;
         } catch (e) {
           if (this.posix) {
@@ -921,7 +926,7 @@ export class Shell {
   }
 
   private async callDef(d: CommandDef, name: string, args: string[], io: IO): Promise<number> {
-    const ctx: Ctx = { sh: this, args, stdin: io.stdin, out: io.out, err: io.err, isTTY: io.isTTY, inTTY: io.inTTY, name: basename(name) };
+    const ctx: Ctx = { sh: this, args, stdin: io.stdin, cursor: io.cursor, out: io.out, err: io.err, isTTY: io.isTTY, inTTY: io.inTTY, name: basename(name) };
     const base = basename(name);
     const page = MANPAGES[base];
     if (args.slice(0, Math.max(0, args.indexOf('--')) || args.length).includes('--help') && this.opt.flavor === 'gnu' && !d.builtin && page && !d.ownHelp) {
@@ -1285,6 +1290,8 @@ export class ZshNoMatch extends Error {
 
 export interface IO {
   stdin: string;
+  /** how much of stdin the commands have read (read in a while loop takes one line each time) */
+  cursor?: { pos: number };
   out(s: string): void;
   err(s: string): void;
   isTTY: boolean;
