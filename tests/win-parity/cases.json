@@ -190,7 +190,8 @@
     "[int](Get-Date -Year 2026 -Month 1 -Day 5).DayOfWeek",
     "\"$((Get-Service Dhcp).ServicesDependedOn)\"",
     "(Get-Service Dhcp).ServicesDependedOn -join ','",
-    "Get-Service Spooler | Format-Table Name, Status, DependentServices"
+    "Get-Service Spooler | Format-Table Name, Status, DependentServices",
+    "Get-Alias gsv, sasv, spsv, epcsv, ipcsv"
   ],
   "cmd": [
     "dir",
@@ -381,6 +382,8 @@
     "robocopy Documents bak /PURGE /NJH /NJS",
     "robocopy Documents\\todo.txt bak",
     "robocopy Documents bak /E /XYZ /L",
-    "robocopy Documents bak /NJS & echo %errorlevel%"
+    "robocopy Documents bak /NJS & echo %errorlevel%",
+    "robocopy Documents bak /S /NFL /NDL /NJS /L",
+    "robocopy Documents bak /NP /NJS /MIR /L"
   ]
 }
