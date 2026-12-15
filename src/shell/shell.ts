@@ -1,4 +1,5 @@
 import { VFS, FsError, ERRTEXT, normalize, join, basename } from './vfs';
+import { simOsOf, unsimLine, unsimulated } from './unsim';
 import { parse, Node, Redir, IncompleteInput, ShellSyntaxError } from './parser';
 import { arith } from './arith';
 import { MANPAGES } from './manpages';
@@ -53,6 +54,8 @@ export interface CommandDef {
   ownHelp?: boolean;
   /** a program that exists only in this environment or distribution (no file for it elsewhere) */
   env?: Env;
+  /** a builtin of this shell only (zsh: setopt) */
+  shell?: ShellName;
 }
 
 export const registry = new Map<string, CommandDef>();
@@ -882,6 +885,11 @@ export class Shell {
         io.err(this.shErr(name, 'ENOENT'));
         return 127;
       }
+      // a real program that this simulator does not run: say so, not "not found"
+      if (unsimulated(simOsOf(this.opt), name)) {
+        io.err(unsimLine(name));
+        return 127;
+      }
       const extra = this.posix ? null : await this.cnfHook?.(name, io);
       io.err(extra ?? this.shErr(name, 'notfound'));
       // Fedora's PackageKit can install the program and then run it
@@ -903,7 +911,8 @@ export class Shell {
       if (binary) {
         const def = registry.get(basename(resolved.path));
         if (def) return this.callDef(def, name, args, io);
-        io.err(this.shErr(name, 'notfound'));
+        // a program file that this simulator has no code for (Git Bash: Windows programs)
+        io.err(unsimulated(simOsOf(this.opt), basename(name)) ? unsimLine(name) : this.shErr(name, 'notfound'));
         return 127;
       }
       return this.runScript(content, args, io, name);
@@ -993,7 +1002,7 @@ export class Shell {
       return null;
     }
     const d = registry.get(name);
-    if (d?.builtin && (!d.only || d.only === this.opt.flavor) && !(this.posix && NOT_IN_DASH.has(name))) return { kind: 'def', def: d };
+    if (d?.builtin && (!d.only || d.only === this.opt.flavor) && (!d.shell || d.shell === this.opt.name) && !(this.posix && NOT_IN_DASH.has(name))) return { kind: 'def', def: d };
     for (const dir of (this.getVar('PATH') ?? '').split(':')) {
       if (!dir) continue;
       const p = join(dir, name);

@@ -1,5 +1,6 @@
 // OpenBSD 8.0: doas(1), pkg_add(1), pkg_info(1), pkg_delete(1); Alpine 3.25: apk and busybox.
 import { def, Ctx, Shell } from '../shell';
+import { unsimLine, unsimulated } from '../unsim';
 import { PACKAGES, install } from './system';
 
 const OBSD_VERSION: Record<string, string> = { tree: '2.2.1', cowsay: '3.8.4' };
@@ -30,7 +31,7 @@ def('doas', { env: 'openbsd', dir: '/usr/bin', fn: async (ctx) => {
   }
   const r = sh.resolveCommand(args[0]);
   if (!r) {
-    ctx.err(`doas: ${args[0]}: command not found\n`);
+    ctx.err(unsimulated('openbsd', args[0]) ? `doas: ${unsimLine(args[0])}` : `doas: ${args[0]}: command not found\n`);
     return 1;
   }
   const was = sh.root;

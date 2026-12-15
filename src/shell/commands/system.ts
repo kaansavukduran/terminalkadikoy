@@ -1,6 +1,7 @@
 import { def, Ctx, registry } from '../shell';
 import { gnu, strftime, parseOpts, errText, q } from '../util';
 import { MANPAGES } from '../manpages';
+import { simOsOf, unsimLine, unsimulated } from '../unsim';
 
 const B = (name: string, fn: (ctx: Ctx) => number | Promise<number>) => def(name, { fn, builtin: true });
 
@@ -521,7 +522,7 @@ def('sudo', async (ctx) => {
     }
     const r = sh.resolveCommand(args[0]);
     if (!r) {
-      ctx.err(`sudo: ${args[0]}: command not found\n`);
+      ctx.err(unsimulated(simOsOf(sh.opt), args[0]) ? `sudo: ${unsimLine(args[0])}` : `sudo: ${args[0]}: command not found\n`);
       return 1;
     }
     args = [args[0], ...args.slice(1)];

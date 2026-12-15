@@ -2,6 +2,7 @@
 // The evaluator follows the Nushell book; error texts come from the Nushell sources
 // (crates/nu-protocol/src/errors), drawn the way miette draws them.
 import { Shell, Host, ShellOptions, IO, ExitSignal } from '../shell/shell';
+import { simOsOf, unsimLine, unsimulated } from '../shell/unsim';
 import { IncompleteInput } from '../shell/parser';
 import { VFS } from '../shell/vfs';
 import { parseNu, NuParseError, Block, Stmt, Elem, Expr, PathSeg, Span, Param, Arg, literal } from './parse';
@@ -533,6 +534,9 @@ export class NuShell extends Shell {
     const name = el.name;
     const r = this.resolveCommand(name);
     const isProgram = r && (r.kind === 'script' || (r.kind === 'def' && !r.def.builtin));
+    if (!isProgram && unsimulated(simOsOf(this.opt), name)) {
+      throw new NuError('nu::shell::external_command', 'External command failed', [{ span: el.nameSpan, text: `\`${name}\` is a real program` }], unsimLine(name).trim());
+    }
     if (!isProgram) {
       const help = `\`${name}\` is neither a Nushell built-in or a known external command`;
       throw new NuError('nu::shell::external_command', 'External command failed', [{ span: el.nameSpan, text: `Command \`${name}\` not found` }], help);

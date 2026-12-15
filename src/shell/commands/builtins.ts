@@ -730,3 +730,55 @@ for (const prog of SHELL_PROGRAMS) {
     },
   });
 }
+
+// ---------------------------------------------------------------- setopt / unsetopt (zsh)
+// The option names of zsh 5.9 (taken from real zsh 5.9: ${(k)options}, aliases removed).
+// Names ignore case and underscores; "no" before a name turns it the other way.
+// ZSH_ON: the options that are on by default (real zsh 5.9, interactive, native mode).
+const ZSH_OPTS = 'aliases aliasfuncdef allexport alwayslastprompt alwaystoend appendcreate appendhistory autocd autocontinue autolist automenu autonamedirs autoparamkeys autoparamslash autopushd autoremoveslash autoresume badpattern banghist bareglobqual bashautolist bashrematch beep bgnice braceccl bsdecho caseglob casematch casepaths cbases cdablevars cdsilent chasedots chaselinks checkjobs checkrunningjobs clobber clobberempty combiningchars completealiases completeinword continueonerror correct correctall cprecedences cshjunkiehistory cshjunkieloops cshjunkiequotes cshnullcmd cshnullglob debugbeforecmd dvorak emacs equals errexit errreturn evallineno exec extendedglob extendedhistory flowcontrol forcefloat functionargzero glob globalexport globalrcs globassign globcomplete globdots globstarshort globsubst hashcmds hashdirs hashexecutablesonly hashlistall histallowclobber histbeep histexpiredupsfirst histfcntllock histfindnodups histignorealldups histignoredups histignorespace histlexwords histnofunctions histnostore histreduceblanks histsavebycopy histsavenodups histsubstpattern histverify hup ignorebraces ignoreclosebraces ignoreeof incappendhistory incappendhistorytime interactive interactivecomments ksharrays kshautoload kshglob kshoptionprint kshtypeset kshzerosubscript listambiguous listbeep listpacked listrowsfirst listtypes localloops localoptions localpatterns localtraps login longlistjobs magicequalsubst mailwarning markdirs menucomplete monitor multibyte multifuncdef multios nomatch notify nullglob numericglobsort octalzeroes overstrike pathdirs pathscript pipefail posixaliases posixargzero posixbuiltins posixcd posixidentifiers posixjobs posixstrings posixtraps printeightbit printexitvalue privileged promptbang promptcr promptpercent promptsp promptsubst pushdignoredups pushdminus pushdsilent pushdtohome rcexpandparam rcquotes rcs recexact rematchpcre restricted rmstarsilent rmstarwait sharehistory shfileexpansion shglob shinstdin shnullcmd shoptionletters shortloops shortrepeat shwordsplit singlecommand singlelinezle sourcetrace sunkeyboardhack transientrprompt trapsasync typesetsilent typesettounset unset verbose vi warncreateglobal warnnestedvar xtrace zle'.split(' ');
+const ZSH_ON = 'aliases alwayslastprompt appendhistory autolist automenu autoparamkeys autoparamslash autoremoveslash badpattern banghist bareglobqual beep bgnice caseglob casematch checkjobs checkrunningjobs clobber debugbeforecmd equals evallineno exec flowcontrol functionargzero glob globalexport globalrcs hashcmds hashdirs hashlistall histbeep histsavebycopy hup listambiguous listbeep listtypes multibyte multifuncdef multios nomatch notify promptcr promptpercent promptsp rcs shortloops unset'.split(' ');
+/** other names for options (man zshoptions, "Option Aliases"); a leading ! means the other way */
+const ZSH_ALIAS: Record<string, string> = { braceexpand: '!ignorebraces', dotglob: 'globdots', hashall: 'hashcmds', histappend: 'appendhistory', histexpand: 'banghist', log: '!histnofunctions', mailwarn: 'mailwarning', onecmd: 'singlecommand', physical: 'chaselinks', promptvars: 'promptsubst', stdin: 'shinstdin', trackall: 'hashcmds' };
+/** the options that a new interactive login zsh in Terminal.app has in a state other than the default
+ *  (macOS /etc/zshrc turns on combiningchars for a UTF-8 locale) */
+const ZSH_START = ['combiningchars', 'interactive', 'login', 'monitor', 'shinstdin', 'zle'];
+function zshOpts(sh: Ctx['sh']): Set<string> {
+  const x = sh as unknown as { zshOpts?: Set<string> };
+  return (x.zshOpts ??= new Set([...ZSH_ON, ...ZSH_START]));
+}
+function zsetopt(ctx: Ctx, on: boolean): number {
+  const name = ctx.name;
+  const opts = zshOpts(ctx.sh);
+  if (!ctx.args.length) {
+    // zsh options.c, printoptionnode(): setopt lists the options in a state other than
+    // their default, unsetopt the others; "no" marks an option that is on by default
+    const list = ZSH_OPTS.filter((o) => (opts.has(o) !== ZSH_ON.includes(o)) === on).map((o) => (ZSH_ON.includes(o) ? 'no' : '') + o);
+    ctx.out(list.map((o) => o + '\n').join(''));
+    return 0;
+  }
+  let code = 0;
+  for (const a of ctx.args) {
+    let n = a.toLowerCase().replace(/_/g, '');
+    let want = on;
+    const known = (x: string) => ZSH_OPTS.includes(x) || x in ZSH_ALIAS;
+    if (!known(n) && n.startsWith('no') && known(n.slice(2))) {
+      n = n.slice(2);
+      want = !want;
+    }
+    if (n in ZSH_ALIAS) {
+      const t = ZSH_ALIAS[n];
+      if (t.startsWith('!')) want = !want;
+      n = t.replace('!', '');
+    }
+    if (!ZSH_OPTS.includes(n)) {
+      ctx.err(`${name}: no such option: ${a}\n`);
+      code = 1;
+      continue;
+    }
+    if (want) opts.add(n);
+    else opts.delete(n);
+  }
+  return code;
+}
+def('setopt', { builtin: true, shell: 'zsh', fn: (ctx) => zsetopt(ctx, true) });
+def('unsetopt', { builtin: true, shell: 'zsh', fn: (ctx) => zsetopt(ctx, false) });

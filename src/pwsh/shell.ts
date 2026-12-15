@@ -1,5 +1,6 @@
 // The PowerShell engine: evaluation, parameter binding, errors and the console view.
 import type { VFS } from '../shell/vfs';
+import { unsimLine, unsimulated } from '../shell/unsim';
 import { FsError } from '../shell/vfs';
 import type { Host, ExecRecord } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
@@ -671,6 +672,10 @@ export class PwshShell {
     if (nameVal instanceof ScriptBlock) return this.callBlock(nameVal, [], input ?? [], ctx);
     const name = str(nameVal);
     const r = this.resolveCommand(name);
+    if (!r && unsimulated('windows', name)) {
+      this.emitError(new PsError(unsimLine(name).trim(), 'NotImplemented', name, 'NotSupportedException', 'NotSimulated'), name, ctx);
+      return [];
+    }
     if (!r) {
       const e = this.notRecognized(name, ctx);
       this.emitError(e, name, ctx);

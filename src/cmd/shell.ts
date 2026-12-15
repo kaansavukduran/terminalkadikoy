@@ -3,6 +3,7 @@
 // then & && || | ( ) and redirections. Texts are checked against real Windows
 // output in tests/win-parity/golden.json.
 import type { Host, ExecRecord } from '../shell/shell';
+import { unsimLine, unsimulated } from '../shell/unsim';
 import type { VFS, VNode } from '../shell/vfs';
 import { IncompleteInput } from '../shell/parser';
 import { PsExit } from '../pwsh/shell';
@@ -740,6 +741,10 @@ export class CmdShell {
     const bare = name.replace(/"/g, '');
     const script = this.findScript(bare);
     if (script) return this.runBatch(script, [bare, ...splitArgs(rest)], io);
+    if (unsimulated('cmd', bare)) {
+      io.err(unsimLine(bare));
+      return (this.errorlevel = 9009);
+    }
     io.err(`'${bare}' is not recognized as an internal or external command,\noperable program or batch file.\n`);
     return (this.errorlevel = 9009);
   }

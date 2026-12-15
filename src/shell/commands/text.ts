@@ -1,4 +1,5 @@
 import { def, Ctx, cmpLocale, registry } from '../shell';
+import { simOsOf, unsimLine, unsimulated } from '../unsim';
 import { parseOpts, gnu, q, errText, errCode, invalidOption, missingOperand, readInput, eachInput, breToJs, posixClasses, C } from '../util';
 
 const lines = (t: string) => {
@@ -864,20 +865,164 @@ def('diff', (ctx) => {
 });
 
 // ---------------------------------------------------------------- xargs
+// GNU findutils 4.9 (Ubuntu); the BSD xargs of macOS and FreeBSD does not run the
+// command when the input is empty.
+const XARGS_USAGE = 'Try \'xargs --help\' for more information.\n';
 def('xargs', async (ctx) => {
   const { sh } = ctx;
-  const args = [...ctx.args];
-  let n = Infinity;
-  if (args[0] === '-n') {
-    args.shift();
-    n = Number(args.shift());
+  const bsd = sh.opt.flavor === 'bsd';
+  let maxArgs = 0, maxLines = 0, repl: string | null = null, nul = false, delim: string | null = null, eof: string | null = null;
+  let noEmpty = bsd, trace = false;
+  const a = [...ctx.args];
+  let i = 0;
+  const bad = (msg: string) => {
+    ctx.err(`xargs: ${msg}\n${bsd ? '' : XARGS_USAGE}`);
+    return 1;
+  };
+  const num = (v: string, opt: string): number | null => {
+    if (!/^\d+$/.test(v) || Number(v) < 1) {
+      ctx.err(`xargs: ${/^\d+$/.test(v) ? `value ${v} for -${opt} option should be >= 1` : `invalid number "${v}" for -${opt} option`}\n${bsd ? '' : XARGS_USAGE}`);
+      return null;
+    }
+    return Number(v);
+  };
+  const unescape = (d: string) => (d === '\\n' ? '\n' : d === '\\t' ? '\t' : d === '\\0' ? '\0' : d);
+  for (; i < a.length; i++) {
+    const w = a[i];
+    if (w === '--') {
+      i++;
+      break;
+    }
+    if (!w.startsWith('-') || w === '-') break;
+    if (w.startsWith('--')) {
+      const [k, v] = w.includes('=') ? [w.slice(0, w.indexOf('=')), w.slice(w.indexOf('=') + 1)] : [w, undefined];
+      if (k === '--null') nul = true;
+      else if (k === '--no-run-if-empty') noEmpty = true;
+      else if (k === '--verbose') trace = true;
+      else if (k === '--replace') repl = v ?? '{}';
+      else if (k === '--max-args' || k === '--max-lines' || k === '--delimiter' || k === '--max-procs') {
+        const val = v ?? a[++i];
+        if (val === undefined) return bad(`option '${k}' requires an argument`);
+        if (k === '--delimiter') delim = unescape(val);
+        else if (k !== '--max-procs') {
+          const n = num(val, k === '--max-args' ? 'n' : 'L');
+          if (n === null) return 1;
+          if (k === '--max-args') maxArgs = n;
+          else maxLines = n;
+        }
+      } else return bad(`unrecognized option '${w}'`);
+      continue;
+    }
+    for (let j = 1; j < w.length; j++) {
+      const c = w[j];
+      if (c === '0') nul = true;
+      else if (c === 'r') noEmpty = true;
+      else if (c === 't') trace = true;
+      else if (c === 'x') continue;
+      else if (c === 'i') {
+        repl = w.slice(j + 1) || '{}';
+        break;
+      } else if ('nLIdPsE'.includes(c)) {
+        const val = w.slice(j + 1) || a[++i];
+        if (val === undefined) return bad(`option requires an argument -- '${c}'`);
+        if (c === 'I') repl = val;
+        else if (c === 'd') delim = unescape(val);
+        else if (c === 'E') eof = val;
+        else if (c === 'n' || c === 'L') {
+          const n = num(val, c);
+          if (n === null) return 1;
+          if (c === 'n') maxArgs = n;
+          else maxLines = n;
+        }
+        break;
+      } else if (bsd) {
+        // BSD getopt and usage() of xargs (FreeBSD and macOS source)
+        ctx.err(`xargs: illegal option -- ${c}\nusage: xargs [-0opt] [-E eofstr] [-I replstr [-R replacements] [-S replsize]]\n             [-J replstr] [-L number] [-n number [-x]] [-P maxprocs]\n             [-s size] [utility [argument ...]]\n`);
+        return 1;
+      } else return bad(`invalid option -- '${c}'`);
+    }
   }
-  const cmd = args.length ? args : ['echo'];
-  const items = (await readInput(ctx)).split(/\s+/).filter(Boolean);
+  const cmd = a.length > i ? a.slice(i) : ['echo'];
+  const text = await readInput(ctx);
+
+  // input items; with -I and -L, the items of each line stay together
+  let lines: string[][] = [];
+  if (nul || delim !== null) {
+    const parts = text.split(nul ? '\0' : delim!);
+    if (parts.length && parts[parts.length - 1] === '') parts.pop();
+    lines = parts.map((p) => [p]);
+  } else {
+    for (const raw of text.split('\n')) {
+      if (repl !== null) {
+        const l = raw.replace(/^[ \t]+/, '');
+        if (l) lines.push([l]);
+        continue;
+      }
+      const items: string[] = [];
+      let cur = '', has = false, q = '';
+      for (let k = 0; k < raw.length; k++) {
+        const ch = raw[k];
+        if (q) {
+          if (ch === q) q = '';
+          else cur += ch;
+        } else if (ch === "'" || ch === '"') {
+          q = ch;
+          has = true;
+        } else if (ch === '\\' && k + 1 < raw.length) {
+          cur += raw[++k];
+          has = true;
+        } else if (ch === ' ' || ch === '\t') {
+          if (has || cur) items.push(cur);
+          cur = '';
+          has = false;
+        } else cur += ch;
+      }
+      if (q) {
+        ctx.err(`xargs: unmatched ${q === "'" ? 'single' : 'double'} quote; by default quotes are special to xargs unless you use the -0 option\n`);
+        return 1;
+      }
+      if (has || cur) items.push(cur);
+      if (items.length) lines.push(items);
+    }
+  }
+  if (eof !== null) {
+    const stop = lines.findIndex((l) => l.includes(eof!));
+    if (stop >= 0) {
+      lines[stop] = lines[stop].slice(0, lines[stop].indexOf(eof));
+      lines = lines.slice(0, stop + 1).filter((l) => l.length);
+    }
+  }
+
+  // the command lines to run
+  const runs: string[][] = [];
+  if (repl !== null) for (const [l] of lines) runs.push(cmd.map((w) => w.split(repl!).join(l)));
+  else if (maxLines) for (let k = 0; k < lines.length; k += maxLines) runs.push([...cmd, ...lines.slice(k, k + maxLines).flat()]);
+  else {
+    const items = lines.flat();
+    const step = maxArgs || Math.max(items.length, 1);
+    for (let k = 0; k < items.length; k += step) runs.push([...cmd, ...items.slice(k, k + step)]);
+  }
+  if (!runs.length) {
+    if (noEmpty || repl !== null) return 0;
+    runs.push([...cmd]);
+  }
+
+  // xargs starts programs, not shell builtins or functions
+  const prog = cmd[0];
+  const r = sh.resolveCommand(prog);
+  if (!r || (r.kind === 'def' && r.def.builtin && !prog.includes('/') && !sh.which(prog))) {
+    ctx.err(unsimulated(simOsOf(sh.opt), prog) ? `xargs: ${unsimLine(prog)}` : `xargs: ${prog}: No such file or directory\n`);
+    return 127;
+  }
   let code = 0;
-  for (let i = 0; i < Math.max(items.length, 1); i += n === Infinity ? Math.max(items.length, 1) : n) {
-    const chunk = items.slice(i, n === Infinity ? undefined : i + n);
-    const c = await sh.invoke([...cmd, ...chunk], { stdin: '', out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: false });
+  for (const words of runs) {
+    if (trace) ctx.err(words.join(' ') + '\n');
+    const c = await sh.invoke(words, { stdin: '', out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: false });
+    if (c === 255) {
+      ctx.err(`xargs: ${prog}: exited with status 255; aborting\n`);
+      return 124;
+    }
+    if (c === 126 || c === 127) return c;
     if (c) code = 123;
   }
   return code;

@@ -5,12 +5,13 @@ import { registry, Shell, type ExecRecord } from '../shell/shell';
 import { stripAnsi } from '../shell/util';
 import { E } from '../engines';
 import type { T } from '../i18n';
+import { UNSIM_MARK, unsimWhat } from '../shell/unsim';
 
 export type Family = 'posix' | 'pwsh' | 'cmd';
 
 export interface ErrHelp {
   /** what the error is (a short id, for tests and styling) */
-  id: 'notfound' | 'nofile' | 'perm' | 'exists' | 'isdir' | 'notdir' | 'notempty' | 'usage' | 'syntax';
+  id: 'unsim' | 'notfound' | 'nofile' | 'perm' | 'exists' | 'isdir' | 'notdir' | 'notempty' | 'usage' | 'syntax';
   text: T;
   /** for an unknown command: the nearest known command name */
   suggest?: string;
@@ -87,7 +88,7 @@ export function knownCommands(sh: unknown): Set<string> {
   if (E.fish && sh instanceof E.fish.FishShell) return E.fish.commandNames(sh);
   if (E.nu && sh instanceof E.nu.NuShell) return E.nu.nuCommandNames(sh);
   if (sh instanceof Shell) {
-    for (const [n, d] of registry) if (d.builtin && (!d.only || d.only === sh.opt.flavor)) names.add(n);
+    for (const [n, d] of registry) if (d.builtin && (!d.only || d.only === sh.opt.flavor) && (!d.shell || d.shell === sh.opt.name)) names.add(n);
     for (const n of sh.aliases.keys()) names.add(n);
     for (const n of sh.funcs.keys()) names.add(n);
     for (const dir of (sh.getVar('PATH') ?? '').split(':')) {
@@ -109,6 +110,7 @@ const NOT_FOUND: RegExp[] = [
   /command not found: (\S+)/, // zsh
   /(?:^|: )([^\s:]+): [Cc]ommand not found/m, // bash, tcsh
   /^(?:\S+: )(?:\d+: )?([^\s:]+): not found\s*$/m, // dash, ash, ksh
+  /^([^\s:]+): not found\s*$/m, // FreeBSD sh at the prompt
 ];
 
 const look: Record<Family, { list: string; where: string; long: string }> = {
@@ -125,6 +127,20 @@ export function explainError(rec: ExecRecord, sh: unknown): ErrHelp | null {
   const fam = familyOf(sh);
   const L = look[fam];
   const win = fam !== 'posix';
+
+  // a real command that this simulator does not run (the engines print UNSIM_MARK)
+  const um = raw.match(new RegExp(`([^\\s:'\`]+): ${UNSIM_MARK}`));
+  if (um) {
+    const name = um[1];
+    const what = unsimWhat(name);
+    return {
+      id: 'unsim',
+      text: {
+        tr: `\`${name}\` gerçek bir komuttur${what ? `: ${what.tr}` : '.'} Terminal Kadıköy bu komutu çalıştırmaz, bu yüzden çıktısını gösteremez. Komutu gerçek bir bilgisayarda dene.`,
+        en: `\`${name}\` is a real command${what ? `: it ${what.en}` : '.'} Terminal Kadıköy does not run this command, so it cannot show its output. Try the command on a real computer.`,
+      },
+    };
+  }
 
   for (const re of NOT_FOUND) {
     const m = raw.match(re);
