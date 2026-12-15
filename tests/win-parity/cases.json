@@ -277,6 +277,23 @@
     "doskey /?",
     "date /?",
     "time /?",
-    "pause /?"
+    "pause /?",
+    "robocopy Documents bak2 & robocopy Documents bak2",
+    "robocopy Documents bak /E",
+    "robocopy Documents bak /S /NJH /NJS",
+    "robocopy nope bak",
+    "robocopy",
+    "robocopy Documents",
+    "robocopy Documents bak *.txt /L",
+    "robocopy Documents bak /E >nul & echo %errorlevel%",
+    "robocopy Documents bak2 >nul & robocopy Documents bak2 >nul & echo %errorlevel%",
+    "md bak & echo x> bak\\old.txt & robocopy Documents bak /MIR",
+    "robocopy Documents bak /E /NFL /NDL",
+    "robocopy Documents bak todo.txt",
+    "robocopy Documents bak todo.txt /NJH /NJS /NP",
+    "robocopy Documents bak /MOV /NJH /NJS & dir /b Documents",
+    "robocopy Documents bak /XYZ",
+    "robocopy Documents bak /E /NJH /NJS /NP & dir /s /b bak",
+    "robocopy Documents bak nofile.txt /NJH"
   ]
 }
