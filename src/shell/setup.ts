@@ -328,6 +328,9 @@ export function createFs(spec: SystemSpec): VFS {
       fs.writeFile(`${home}/.bash_logout`, '# ~/.bash_logout: executed by bash(1) when login shell exits.\n');
     }
   } else {
+    // the common folders of ~/Library (hidden in Finder)
+    for (const d of ['Application Support', 'Caches', 'Containers', 'Fonts', 'Logs', 'Preferences', 'Saved Application State']) fs.mkdir(`${home}/Library/${d}`, true);
+    fs.lookup(`${home}/Library`)!.mode = 0o700;
     fs.writeFile(`${home}/.zprofile`, '# Set PATH, MANPATH, etc., for Homebrew.\neval "$(/opt/homebrew/bin/brew shellenv)"\n');
     fs.mkdir(`${home}/.zsh_sessions`);
   }
@@ -525,7 +528,7 @@ export const FREEBSD_RELEASE = '15.1-RELEASE';
 /** programs of FreeBSD's /bin (the rest are in /usr/bin) */
 const BSD_BIN = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'pwd', 'echo', 'date', 'chmod', 'ps', 'sleep', 'kill', 'ln', 'df', 'hostname', 'test', '[', 'expr', 'realpath'];
 /** Linux and macOS programs that FreeBSD does not have */
-const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop', 'vim', 'curl'];
+const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'defaults', 'mdfind', 'caffeinate', 'sw_vers', 'brew', 'pico', 'htop', 'vim', 'curl'];
 
 function createFreeBsdFs(spec: SystemSpec): VFS {
   const fs = new VFS();

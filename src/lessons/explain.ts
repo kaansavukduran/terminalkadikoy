@@ -81,6 +81,11 @@ export const DICT: Record<string, CmdInfo> = {
   diff: { d: t('iki dosyanın farkını yazar', 'prints the difference of two files'), o: { '-u': t('birleşik biçimde yazar', 'prints in unified format') } },
   tee: { d: t('girdiyi hem ekrana hem dosyaya yazar', 'writes the input to the screen and to a file'), o: { '-a': t('dosyanın sonuna ekler', 'adds to the end of the file') } },
   xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command'), o: { '-n1': t('komutu her sözcük için ayrı çalıştırır', 'runs the command once for each word'), '-t': t('çalıştırmadan önce komutu yazar', 'prints the command before it runs it'), '-0': t('adları boşlukta değil NUL karakterinde ayırır (find -print0 ile)', 'splits the names at NUL, not at spaces (with find -print0)'), '-I': t('`{}` yerine her satırı koyar', 'puts each line in place of `{}`') } },
+  defaults: { d: t('macOS: uygulama ayarlarını okur (read), yazar (write) veya siler (delete)', 'macOS: reads (read), writes (write) or deletes (delete) app settings') },
+  mdfind: { d: t('macOS: Spotlight dizininde dosya arar', 'macOS: searches for files in the Spotlight index'), o: { '-name': t('yalnız dosya adlarında arar', 'searches only in file names'), '-onlyin': t('yalnız bu klasörde arar', 'searches only in this folder') } },
+  caffeinate: { d: t('macOS: Mac\'in uyumasını engeller', 'macOS: keeps the Mac from going to sleep'), o: { '-t': t('bu kadar saniye', 'for this many seconds'), '-i': t('komut bitene kadar sistem uykusunu engeller', 'prevents system sleep until the command ends') } },
+  setopt: { d: t('zsh: bir seçeneği açar; tek başına açık seçenekleri listeler', 'zsh: turns an option on; alone it lists the options that are on') },
+  unsetopt: { d: t('zsh: bir seçeneği kapatır', 'zsh: turns an option off') },
   apropos: { d: t('kılavuz sayfalarının açıklamalarında bir sözcük arar', 'searches for a word in the descriptions of the manual pages') },
   umask: { d: t('yeni dosya ve klasörlerden çıkarılan izin bitlerini gösterir veya ayarlar', 'shows or sets the permission bits removed from new files and folders'), o: { '-S': t('izin verilenleri harflerle yazar', 'prints the allowed permissions as letters') } },
   read: { d: t('bir satır okur ve değişkene koyar', 'reads one line and puts it into a variable'), o: { '-r': t('ters eğik çizgiyi düz harf sayar', 'takes backslashes as plain letters'), '-p': t('önce bir soru yazar', 'prints a prompt first') } },
@@ -404,6 +409,9 @@ export const PS_DICT: Record<string, T> = {
   'stop-service': t('çalışan bir hizmeti durdurur (yönetici gerekir)', 'stops a running service (needs an administrator)'),
   'restart-service': t('bir hizmeti durdurup yeniden başlatır (yönetici gerekir)', 'stops a service and starts it again (needs an administrator)'),
   'set-service': t('bir hizmetin ayarını değiştirir, örneğin başlangıç türünü (yönetici gerekir)', 'changes a setting of a service, for example its start type (needs an administrator)'),
+  'convertto-json': t('nesneleri JSON metnine çevirir', 'turns objects into JSON text'),
+  'convertfrom-json': t('JSON metnini nesnelere çevirir', 'turns JSON text into objects'),
+  winget: t('Windows Paket Yöneticisi: program arar, kurar, günceller (simülatörde çalışmaz)', 'the Windows Package Manager: finds, installs and updates programs (it does not work in the simulator)'),
   'export-csv': t('nesneleri CSV dosyasına yazar (her özellik bir sütun)', 'writes objects into a CSV file (each property is a column)'),
   'import-csv': t('CSV dosyasını okur; her satır bir nesne olur', 'reads a CSV file; each row becomes an object'),
 };
@@ -520,6 +528,9 @@ function split(line: string, ops: string[]): string[] {
 export function explainPwsh(line: string): Part[] {
   const parts: Part[] = [];
   let atCmd = true;
+  let fnName = false;
+  // names that `function NAME` defines on this line
+  const ownFns = new Set([...line.matchAll(/\bfunction\s+([\w-]+)/gi)].map((m) => m[1].toLowerCase()));
   let afterRedir = false;
   for (const w of split(line.trim(), [...PS_REDIRS.map((r) => r[0]), ...PS_OPS.map((o) => o[0])])) {
     const op = PS_OPS.find((o) => o[0] === w);
@@ -567,6 +578,32 @@ export function explainPwsh(line: string): Part[] {
         continue;
       }
       const lw = w.toLowerCase();
+      if (lw === 'function') {
+        parts.push({ text: w, kind: 'op', info: t('anahtar kelime: bir işlev (kendi komutun) tanımlar; sonraki sözcük onun adıdır', 'keyword: defines a function (your own command); the next word is its name') });
+        fnName = true;
+        continue;
+      }
+      if (lw === 'foreach' && /foreach\s*\(/i.test(line)) {
+        parts.push({ text: w, kind: 'op', info: t('anahtar kelime: bir dizinin her öğesi için döner; `($x in $dizi)` biçimi', 'keyword: loops over each item of an array; the form `($x in $array)`') });
+        continue;
+      }
+      if (/^\d+\.\.\d+$/.test(w)) {
+        parts.push({ text: w, kind: 'arg', info: t('aralık: iki sayı arasındaki bütün tam sayıları üretir', 'range: makes all the whole numbers between the two numbers') });
+        continue;
+      }
+      if (/^\[[\w.]+\]/.test(w)) {
+        parts.push({ text: w, kind: 'arg', info: t('tür dönüşümü: `[Tür]` sonraki değeri o türe çevirir; `[PSCustomObject]@{}` bir nesne yapar', 'type cast: `[Type]` turns the next value into that type; `[PSCustomObject]@{}` makes an object') });
+        continue;
+      }
+      if (fnName) {
+        fnName = false;
+        parts.push({ text: w, kind: 'var', info: t('işlevin adı', 'the name of the function') });
+        continue;
+      }
+      if (ownFns.has(lw)) {
+        parts.push({ text: w, kind: 'cmd', info: t('bu satırda veya daha önce tanımlanan bir işlev', 'a function defined on this line or before') });
+        continue;
+      }
       const full = PS_ALIAS[lw] ?? lw;
       const d = PS_DICT[full];
       const alias = PS_ALIAS[lw] && PS_DICT[full] ? { tr: ` (\`${titleCase(full)}\` için takma ad)`, en: ` (an alias of \`${titleCase(full)}\`)` } : { tr: '', en: '' };

@@ -68,7 +68,7 @@ it('Nushell: pipelines of tables, two-word commands, conditions, closures', () =
 import { modulesFor, loadAllLessons } from '../src/lessons/curriculum';
 import { fill } from '../src/lessons/engine';
 // names the lessons define themselves (functions, aliases) or typos that the lessons type on purpose
-const OWN = new Set(['selam', 'lss', 'LS', 'foo', 'sehir', 'dirh', 'ikile', 'l', 'kare', 'Get-Dat', 'dri', 'count)', 'tur', 'elma']);
+const OWN = new Set(['selam', 'lss', 'LS', 'foo', 'sehir', 'dirh', 'ikile', 'l', 'kare', 'Get-Dat', 'dri', 'count)', 'tur', 'elma', 'Selam', 'Selam2', 'Topla', 'sayac', 'ana', 'iki', 'Documents']);
 it('every command in the lessons has a text in the dictionary of its shell', async () => {
   await loadAllLessons();
   const miss = new Set<string>();

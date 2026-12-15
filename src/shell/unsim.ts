@@ -143,7 +143,7 @@ export const UNSIM: Record<SimOs, string[]> = {
   arch: [...SYSTEMD, ...LINUX_CORE, 'perl'],
   fedora: [...SYSTEMD, ...LINUX_CORE, 'lsusb', 'lspci', 'nmcli', 'python3', 'xdg-open', 'firewall-cmd'],
   alpine: ['rc-service', 'rc-update', 'rc-status', 'ip', 'ifconfig', 'netstat', 'nslookup', 'traceroute', 'crontab', 'mount', 'umount', 'dmesg', 'passwd', 'reboot', 'watch'],
-  macos: [...BSD, 'defaults', 'mdfind', 'mdls', 'caffeinate', 'say', 'diskutil', 'hdiutil', 'networksetup', 'scutil', 'softwareupdate', 'launchctl', 'system_profiler', 'pmset', 'xcode-select', 'osascript', 'screencapture', 'dscl', 'plutil', 'nslookup', 'dig', 'lsof', 'python3', 'perl'],
+  macos: [...BSD, 'mdls', 'say', 'diskutil', 'hdiutil', 'networksetup', 'scutil', 'softwareupdate', 'launchctl', 'system_profiler', 'pmset', 'xcode-select', 'osascript', 'screencapture', 'dscl', 'plutil', 'nslookup', 'dig', 'lsof', 'python3', 'perl'],
   freebsd: [...BSD, 'service', 'sysrc', 'freebsd-update', 'sockstat', 'kldstat', 'zfs', 'zpool', 'gpart', 'jls'],
   openbsd: [...BSD, 'rcctl', 'syspatch', 'sysupgrade', 'pfctl', 'fw_update', 'nslookup', 'dig', 'perl'],
   gitbash: ['winget', 'ipconfig', 'tracert', 'tasklist', 'taskkill', 'systeminfo', 'robocopy', 'notepad', 'explorer', 'perl'],

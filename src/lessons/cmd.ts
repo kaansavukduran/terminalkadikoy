@@ -808,3 +808,82 @@ CMD.find((m) => m.id === 'c4')!.lessons.push(
     },
   }),
 );
+
+// ================================================================ v1.45b: planned commands that had no lesson
+// Added at the end of their modules, so the earlier lesson ids keep their places.
+const EXTRA_CMD: Record<string, Module['lessons']> = {
+  c2: [
+    {
+      id: 'c2.l4',
+      title: t('Klasör yedeklemek: robocopy', 'Backing up folders: robocopy'),
+      steps: [
+        ex('`robocopy` (Robust File Copy) klasörleri kopyalar. Biçim:\n\n`robocopy KAYNAK HEDEF [dosyalar] [seçenekler]`\n\n`copy` ve `xcopy` gibi değildir: hedefte aynı olan dosyaları **atlar**, yalnız yeni ve değişen dosyaları kopyalar. Bu yüzden yedek almak için uygundur.', '`robocopy` (Robust File Copy) copies folders. Form:\n\n`robocopy SOURCE TARGET [files] [options]`\n\nIt is not like `copy` and `xcopy`: it **skips** the files that are the same in the target and copies only new and changed files. So it is good for backups.'),
+        ty('robocopy Documents yedek /E', '`/E` boş olanlar dahil bütün alt klasörleri kopyalar. Çıktının sonunda bir özet tablo var.', '`/E` copies all subfolders, also the empty ones. At the end of the output there is a summary table.'),
+        ex('Özet tablo: `Copied` kopyalanan, `Skipped` aynı olduğu için atlanan, `Extras` hedefte olup kaynakta olmayan öğeleri sayar.', 'The summary table: `Copied` counts what was copied, `Skipped` what was the same and skipped, `Extras` what is in the target but not in the source.'),
+        ty('robocopy Documents yedek /E', 'Aynı komutu yeniden çalıştır. Bu kez dosyalar `Skipped` sütununda.', 'Run the same command again. This time the files are in the `Skipped` column.'),
+        ty('echo %errorlevel%', 'robocopy\'nin çıkış kodu farklıdır: `0` değişiklik yok, `1` dosya kopyalandı demektir. `8` ve üstü hatadır.', 'The exit code of robocopy is different: `0` means no change, `1` means files were copied. `8` and higher is an error.'),
+        task('`Documents` klasörünü `yedek2` klasörüne kopyala, ama yalnız `.txt` dosyalarını. Alt klasörleri de kopyala.', 'Copy the folder `Documents` to the folder `yedek2`, but only the `.txt` files. Copy the subfolders too.', (c) => c.exists('yedek2/notes.txt') && c.exists('yedek2/todo.txt') && !c.exists('yedek2/projects/README.md') && /robocopy/i.test(line(c)), [['Dosya deseni hedeften sonra gelir: `*.txt`', 'The file pattern comes after the target: `*.txt`'], ['`robocopy Documents yedek2 *.txt /S`', '`robocopy Documents yedek2 *.txt /S`']], 'robocopy Documents yedek2 *.txt /S'),
+        ex('**Dikkat:** `/MIR` hedefi kaynağın **aynısı** yapar: kaynakta olmayan dosyaları hedeften **siler**. Kaynak ile hedefi karıştırırsan yedeğin silinir. Önce `/L` ile dene: `/L` yalnız listeler, hiçbir şeyi değiştirmez.', '**Careful:** `/MIR` makes the target the **same** as the source: it **deletes** from the target the files that are not in the source. If you mix up the source and the target, the backup is deleted. Try first with `/L`: `/L` only lists and changes nothing.'),
+        quiz(
+          '`robocopy` bir dosyayı ne zaman atlar?',
+          'When does `robocopy` skip a file?',
+          [['Hedefte aynı dosya zaten varsa', 'When the same file is already in the target'], ['Dosya büyükse', 'When the file is big'], ['Hiçbir zaman', 'Never']],
+          0,
+          'Aynı boyut ve tarihli dosya kopyalanmaz. Bu yüzden ikinci yedek çok hızlıdır.',
+          'A file with the same size and date is not copied. So the second backup is very fast.',
+        ),
+      ],
+    },
+  ],
+  c4: [
+    {
+      id: 'c4.l3',
+      title: t('Uzun çıktıyı sayfa sayfa okumak: more', 'Reading long output page by page: more'),
+      setup: (fs, home) => files(fs, home, { 'liste.txt': 'elma\r\narmut\r\nkiraz\r\n' }),
+      steps: [
+        ex('Çıktı ekrana sığmazsa baş kısmı yukarı kayar. `more` çıktıyı **bir ekran** gösterir ve durur. En altta `-- More --` yazar:\n- **Boşluk**: sonraki sayfa\n- **Enter**: sonraki satır\n- **Q**: çıkış', 'When the output does not fit on the screen, the start scrolls up. `more` shows **one screen** of output and stops. At the bottom it shows `-- More --`:\n- **Space**: the next page\n- **Enter**: the next line\n- **Q**: quit'),
+        ty('more liste.txt', '`more` bir dosyayı okur. Bu dosya kısa, bu yüzden hemen biter.', '`more` reads a file. This file is short, so it ends at once.'),
+        ty('type liste.txt | more', '`more` boru hattının sonunda da çalışır: önceki komutun çıktısını sayfa sayfa gösterir.', '`more` also works at the end of a pipeline: it shows the output of the command before it page by page.'),
+        task('`dir /s` çıktısını sayfa sayfa göster.', 'Show the output of `dir /s` page by page.', (c) => /^dir \/s \| more$/i.test(line(c)) && ok(c), [['Boru: `|`', 'The pipe: `|`'], ['`dir /s | more`', '`dir /s | more`']], 'dir /s | more'),
+        quiz(
+          '`-- More --` görünce bir sonraki sayfaya hangi tuşla geçersin?',
+          'When you see `-- More --`, which key goes to the next page?',
+          [['Boşluk', 'Space'], ['Esc', 'Esc'], ['Tab', 'Tab']],
+          0,
+          'Boşluk bir sayfa, Enter bir satır ilerler. Q çıkar.',
+          'Space goes one page, Enter one line. Q quits.',
+        ),
+      ],
+    },
+  ],
+  c7: [
+    {
+      id: 'c7.l3',
+      title: t('Atlamak ve çağırmak: goto ve call', 'Jumping and calling: goto and call'),
+      setup: (fs, home) => files(fs, home, {
+        'sayac.bat': '@echo off\r\nset /a n=0\r\n:dongu\r\nset /a n+=1\r\necho Tur %n%\r\nif %n% lss 3 goto dongu\r\necho bitti\r\n',
+        'alt.bat': '@echo off\r\necho alt betik calisti\r\n',
+        'ana.bat': '@echo off\r\nalt.bat\r\necho ana betik devam ediyor\r\n',
+      }),
+      steps: [
+        ex('`:ad` bir **etikettir**: dosyada bir yer adı. `goto ad` bu etikete atlar. `if` ile birlikte bir döngü yapar.', '`:name` is a **label**: the name of a place in the file. `goto name` jumps to this label. Together with `if` it makes a loop.'),
+        ty('type sayac.bat', 'Dosyaya bak. `:dongu` etiket, `goto dongu` ona geri atlar.', 'Look at the file. `:dongu` is the label; `goto dongu` jumps back to it.'),
+        ty('sayac', 'Çalıştır. `n` 3 olana kadar döner.', 'Run it. It loops until `n` is 3.', ['sayac.bat']),
+        ex('`goto :eof` dosyanın sonuna atlar, yani betiği bitirir. Etiket yoksa cmd şunu yazar: `The system cannot find the batch label specified`.', '`goto :eof` jumps to the end of the file, so it ends the script. If the label does not exist, cmd prints: `The system cannot find the batch label specified`.'),
+        ty('type ana.bat', '`ana.bat` başka bir betiği, `alt.bat` dosyasını çalıştırır.', '`ana.bat` runs another script, `alt.bat`.'),
+        ty('ana', 'Çalıştır ve son satırı ara.', 'Run it and look for the last line.', ['ana.bat']),
+        ex('`ana betik devam ediyor` yazılmadı. Bir betik başka bir betiği **`call` olmadan** çalıştırırsa, kontrol geri **gelmez**. `call alt.bat` yazınca alt betik biter ve ana betik devam eder.', '`ana betik devam ediyor` was not printed. When a script runs another script **without `call`**, control does **not** come back. With `call alt.bat`, the other script ends and the first one goes on.'),
+        task('`iki.bat` adında bir betik yaz: önce `call` ile `alt.bat` dosyasını çalıştırsın, sonra `bitti` yazsın. Sonra `iki` ile çalıştır.', 'Write a script named `iki.bat`: first it runs `alt.bat` with `call`, then it prints `bitti`. Then run it with `iki`.', (c) => /^iki(\.bat)?$/i.test(line(c)) && /alt betik calisti/.test(out(c)) && /bitti/.test(out(c)), [['Üç satır: `@echo off`, `call alt.bat`, `echo bitti`. İlkini `>`, öbürlerini `>>` ile yaz.', 'Three lines: `@echo off`, `call alt.bat`, `echo bitti`. Write the first with `>`, the others with `>>`.'], ['`echo @echo off> iki.bat`, `echo call alt.bat>> iki.bat`, `echo echo bitti>> iki.bat`, sonra `iki`', '`echo @echo off> iki.bat`, `echo call alt.bat>> iki.bat`, `echo echo bitti>> iki.bat`, then `iki`']], 'echo @echo off> iki.bat\necho call alt.bat>> iki.bat\necho echo bitti>> iki.bat\niki'),
+        quiz(
+          'Bir `.bat` dosyası başka bir `.bat` dosyasını `call` olmadan çalıştırırsa ne olur?',
+          'What happens when a `.bat` file runs another `.bat` file without `call`?',
+          [['İkinci dosya biter ve birinciye geri dönülmez', 'The second file ends and control does not come back to the first'], ['İki dosya aynı anda çalışır', 'Both files run at the same time'], ['Hata verir', 'It gives an error']],
+          0,
+          '`call` dönüş yerini hatırlar. `call` olmadan birinci betiğin kalanı çalışmaz.',
+          '`call` remembers where to come back. Without `call`, the rest of the first script does not run.',
+        ),
+      ],
+    },
+  ],
+};
+for (const m of CMD) m.lessons.push(...(EXTRA_CMD[m.id] ?? []));

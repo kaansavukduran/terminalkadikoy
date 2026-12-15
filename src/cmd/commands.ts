@@ -2,6 +2,7 @@
 // Output texts and exit codes come from real Windows (tests/win-parity/golden.json).
 import type { VNode } from '../shell/vfs';
 import type { CmdShell } from './shell';
+import { BatchGoto } from './shell';
 import { WIN_VERSION, dateText, isReadOnly, cmdWild, splitArgs } from './util';
 import { treeLines, VOLUME } from './tree';
 import { toWin, isHidden, DriveError } from '../pwsh/paths';
@@ -671,13 +672,26 @@ cmd(['shift'], {
     return 0;
   },
 });
-cmd(['goto'], { internal: true, run: () => 0 });
+cmd(['goto'], {
+  internal: true,
+  run: (c) => {
+    // at the prompt goto does nothing; in a batch file it jumps to the label
+    const label = c.raw.trim().replace(/^:/, '').split(/\s/)[0];
+    if (!c.sh.batch) return 0;
+    throw new BatchGoto(label);
+  },
+});
 cmd(['call'], {
   internal: true,
   run: async (c) => {
     const line = c.raw.trim();
     if (!line) return 0;
-    return c.sh.runLine(line, c.io, !!c.sh.batch);
+    c.sh.inCall = true;
+    try {
+      return await c.sh.runLine(line, c.io, !!c.sh.batch);
+    } finally {
+      c.sh.inCall = false;
+    }
   },
 });
 cmd(['pause'], {

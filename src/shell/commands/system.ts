@@ -863,3 +863,130 @@ def('pico', { fn: editor, only: 'bsd', dir: '/usr/bin' });
 def('vi', editor);
 // vim itself: macOS ships it; Ubuntu has only vim-tiny as vi
 def('vim', { fn: editor, only: 'bsd', dir: '/usr/bin' });
+
+// ---------------------------------------------------------------- macOS: defaults, mdfind, caffeinate
+// Based on Apple's manual pages (defaults(1), mdfind(1), caffeinate(8)); not compared with a real Mac.
+type PlistVal = boolean | number | string;
+const DEFAULTS_SEED: Record<string, Record<string, PlistVal>> = {
+  'com.apple.dock': { autohide: false, orientation: 'bottom', tilesize: 48 },
+  'com.apple.finder': { ShowPathbar: false },
+};
+function prefs(sh: Ctx['sh']): Map<string, Map<string, PlistVal>> {
+  const s = sh as unknown as { macDefaults?: Map<string, Map<string, PlistVal>> };
+  if (!s.macDefaults) s.macDefaults = new Map(Object.entries(DEFAULTS_SEED).map(([d, kv]) => [d, new Map(Object.entries(kv))]));
+  return s.macDefaults;
+}
+const plistText = (v: PlistVal) => (typeof v === 'boolean' ? (v ? '1' : '0') : typeof v === 'number' ? String(v) : /^[A-Za-z0-9_.\/]+$/.test(v) ? v : JSON.stringify(v));
+function defaultsStamp(ctx: Ctx) {
+  const d = new Date();
+  const p = (n: number, w = 2) => String(n).padStart(w, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)} defaults[${ctx.sh.pid}:${ctx.sh.pid * 37}] \n`;
+}
+def('defaults', { fn: (ctx) => {
+  const [verb, domain, key, ...rest] = ctx.args;
+  const db = prefs(ctx.sh);
+  const usage = 'Command line interface to a user\'s defaults.\nSyntax:\n\n\'defaults\' [-currentHost | -host <hostname>] followed by one of the following:\n\n  read                                 shows all defaults\n  read <domain>                        shows defaults for given domain\n  read <domain> <key>                  shows defaults for given domain, key\n\n  read-type <domain> <key>             shows the type for the given domain, key\n\n  write <domain> <domain_rep>          writes domain (overwrites existing)\n  write <domain> <key> <value>         writes key for domain\n\n  delete <domain>                      deletes domain\n  delete <domain> <key>                deletes the key in domain\n\n  domains                              lists all domains\n';
+  if (verb === 'domains') {
+    ctx.out([...db.keys()].sort().join(', ') + '\n');
+    return 0;
+  }
+  if (verb === 'read' || verb === 'read-type') {
+    if (!domain && verb === 'read') {
+      for (const [d, kv] of db) ctx.out(`    "${d}" =     {\n${[...kv].map(([k, v]) => `        ${k} = ${plistText(v)};\n`).join('')}    };\n`);
+      return 0;
+    }
+    const kv = domain ? db.get(domain) : undefined;
+    if (!kv) {
+      ctx.err(defaultsStamp(ctx) + `Domain ${domain} does not exist\n`);
+      return 1;
+    }
+    if (!key) {
+      ctx.out(`{\n${[...kv].map(([k, v]) => `    ${k} = ${plistText(v)};\n`).join('')}}\n`);
+      return 0;
+    }
+    if (!kv.has(key)) {
+      ctx.err(defaultsStamp(ctx) + `The domain/default pair of (${domain}, ${key}) does not exist\n`);
+      return 1;
+    }
+    const v = kv.get(key)!;
+    ctx.out(verb === 'read' ? plistText(v) + '\n' : `Type is ${typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'float') : 'string'}\n`);
+    return 0;
+  }
+  if (verb === 'write' && domain && key && rest.length) {
+    const [a, b] = rest;
+    let v: PlistVal;
+    if (/^-bool(ean)?$/.test(a)) v = /^(true|yes|1)$/i.test(b ?? '');
+    else if (/^-int(eger)?$/.test(a)) v = parseInt(b ?? '0', 10) || 0;
+    else if (a === '-float') v = parseFloat(b ?? '0') || 0;
+    else v = a === '-string' ? b ?? '' : a;
+    if (!db.has(domain)) db.set(domain, new Map());
+    db.get(domain)!.set(key, v);
+    return 0;
+  }
+  if (verb === 'delete' && domain) {
+    const kv = db.get(domain);
+    if (!kv || (key && !kv.has(key))) {
+      ctx.err(defaultsStamp(ctx) + `\nDomain (${domain}) not found.\nDefaults have not been changed.\n`);
+      return 1;
+    }
+    if (key) kv.delete(key);
+    else db.delete(domain);
+    return 0;
+  }
+  ctx.err(usage);
+  return 255;
+}, only: 'bsd', dir: '/usr/bin' });
+
+def('mdfind', { fn: (ctx) => {
+  const { sh } = ctx;
+  let byName = false;
+  let dirs: string[] = [];
+  const words: string[] = [];
+  for (let i = 0; i < ctx.args.length; i++) {
+    const a = ctx.args[i];
+    if (a === '-name') byName = true;
+    else if (a === '-onlyin') dirs.push(sh.abs(ctx.args[++i] ?? '.'));
+    else words.push(a);
+  }
+  const q = words.join(' ').toLowerCase();
+  if (!q) {
+    ctx.err('mdfind: no query specified.\n');
+    return 1;
+  }
+  if (!dirs.length) dirs = [sh.opt.home, '/Applications'];
+  const hits: string[] = [];
+  const walk = (p: string) => {
+    const n = sh.fs.lookup(p);
+    if (!n) return;
+    const name = p.slice(p.lastIndexOf('/') + 1);
+    // Spotlight does not index hidden files and folders
+    if (name.startsWith('.') && p !== sh.opt.home) return;
+    if (name.toLowerCase().includes(q) || (!byName && n.type === 'file' && (n.content ?? '').toLowerCase().includes(q))) hits.push(p);
+    if (n.type === 'dir' && !name.endsWith('.app')) for (const k of [...(n.children?.keys() ?? [])].sort()) walk(`${p === '/' ? '' : p}/${k}`);
+  };
+  for (const d of dirs) walk(d);
+  for (const h of hits) ctx.out(h + '\n');
+  return 0;
+}, only: 'bsd', dir: '/usr/bin' });
+
+def('caffeinate', { fn: async (ctx) => {
+  const { sh } = ctx;
+  let secs = 0;
+  let i = 0;
+  for (; i < ctx.args.length; i++) {
+    const a = ctx.args[i];
+    if (a === '-t') secs = parseInt(ctx.args[++i] ?? '0', 10) || 0;
+    else if (/^-[dimsuw]+$/.test(a)) continue;
+    else if (a.startsWith('-')) {
+      ctx.err(`caffeinate: illegal option -- ${a.slice(1, 2)}\nusage: caffeinate [-disu] [-t timeout] [-w Process ID] [command arguments...]\n`);
+      return 1;
+    }
+    else break;
+  }
+  const cmd = ctx.args.slice(i);
+  // with a command: the Mac stays awake while the command runs
+  if (cmd.length) return sh.invoke(cmd, { stdin: '', out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: ctx.inTTY });
+  // -t: for that many seconds; else until Ctrl+C
+  await sh.sleep(secs ? secs * 1000 : 24 * 3600 * 1000);
+  return 0;
+}, only: 'bsd', dir: '/usr/bin' });

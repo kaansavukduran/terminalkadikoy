@@ -17,6 +17,10 @@ export class Interrupted {}
 class BatchEnd {
   constructor(public code: number) {}
 }
+/** `goto label` anywhere in a batch line (also after `if` or `&&`) */
+export class BatchGoto {
+  constructor(public label: string) {}
+}
 
 type Redir = { fd: 0 | 1 | 2; append: boolean; target: string; dup?: 1 | 2 };
 export type Node =
@@ -345,6 +349,8 @@ export class CmdShell {
   demo = false;
   plainHome = false;
   batch: { args: string[] } | null = null;
+  /** set by `call` for the batch file it starts */
+  inCall = false;
   /** `color 0a` style console colors; null = the profile's own */
   color: string | null = null;
   envStack: Map<string, string>[] = [];
@@ -740,7 +746,14 @@ export class CmdShell {
     // a batch file
     const bare = name.replace(/"/g, '');
     const script = this.findScript(bare);
-    if (script) return this.runBatch(script, [bare, ...splitArgs(rest)], io);
+    if (script) {
+      // without `call`, a batch file that starts another one does not come back to it
+      const called = this.inCall;
+      this.inCall = false;
+      const code = await this.runBatch(script, [bare, ...splitArgs(rest)], io);
+      if (this.batch && !called) throw new BatchEnd(code);
+      return code;
+    }
     if (unsimulated('cmd', bare)) {
       io.err(unsimLine(bare));
       return (this.errorlevel = 9009);
@@ -773,20 +786,20 @@ export class CmdShell {
         while (unbalanced(line) && i + 1 < lines.length) line += '\n' + lines[++i];
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith(':')) continue;
-        const goto = /^@?\s*goto\s+:?(\S+)/i.exec(trimmed);
-        if (goto) {
-          if (goto[1].toLowerCase() === 'eof') break;
-          const at = lines.findIndex((l) => l.trim().toLowerCase().startsWith(':' + goto[1].toLowerCase()));
+        if (this.echoOn && !trimmed.startsWith('@')) io.out(`\n${this.promptText()}${this.expand(trimmed, true)}\n`);
+        try {
+          code = await this.runLine(line, io, true);
+        } catch (e) {
+          if (!(e instanceof BatchGoto)) throw e;
+          if (e.label.toLowerCase() === 'eof') break;
+          const at = lines.findIndex((l) => l.trim().toLowerCase().replace(/\s.*$/, '') === ':' + e.label.toLowerCase());
           if (at < 0) {
-            io.err('The system cannot find the batch label specified - ' + goto[1] + '\n');
+            io.err('The system cannot find the batch label specified - ' + e.label + '\n');
             code = 1;
             break;
           }
           i = at;
-          continue;
         }
-        if (this.echoOn && !trimmed.startsWith('@')) io.out(`\n${this.promptText()}${this.expand(trimmed, true)}\n`);
-        code = await this.runLine(line, io, true);
       }
     } catch (e) {
       if (e instanceof BatchEnd) code = e.code;

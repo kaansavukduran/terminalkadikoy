@@ -10,7 +10,7 @@ import { testHost } from './helpers';
 
 const vars = (s: string) => s.replace(/\{user\}/g, 'kaan');
 // steps that show an error on purpose
-const EXPECTED_ERR = /^(Get-Dat|ls -l|\.\\selam\.ps1)$/;
+const EXPECTED_ERR = /^(Get-Dat|ls -l|\.\\selam\.ps1|Stop-Service Spooler|winget search firefox)$/;
 
 for (const flavor of ['7', '5'] as const) {
   describe(`Windows lessons on PowerShell ${flavor}`, () => {

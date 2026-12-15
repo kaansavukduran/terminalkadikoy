@@ -62,8 +62,8 @@ it('names match by case only on Windows', () => {
   expect(unsimulated('windows', 'ROBOCOPY.EXE')).toBe('robocopy');
   expect(unsimulated('cmd', 'Get-NetIPAddress')).toBeNull();
   expect(unsimulated('ubuntu', 'Systemctl')).toBeNull();
-  expect(unsimulated('ubuntu', 'defaults')).toBeNull();
-  expect(unsimulated('macos', 'defaults')).toBe('defaults');
+  expect(unsimulated('ubuntu', 'mdls')).toBeNull();
+  expect(unsimulated('macos', 'mdls')).toBe('mdls');
   expect(simOsOf({ flavor: 'bsd' })).toBe('macos');
   expect(simOsOf({ flavor: 'gnu' })).toBe('ubuntu');
   expect(simOsOf({ flavor: 'gnu', env: 'fedora' })).toBe('fedora');

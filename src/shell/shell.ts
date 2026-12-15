@@ -900,6 +900,9 @@ export class Shell {
     }
     const resolved = this.resolveCommand(name);
     if (!resolved) {
+      // zsh `setopt autocd`: a folder name alone goes into that folder
+      const zo = (this as unknown as { zshOpts?: Set<string> }).zshOpts;
+      if (this.opt.name === 'zsh' && words.length === 1 && zo?.has('autocd') && zo.has('shinstdin') && this.fs.lookup(this.abs(name))?.type === 'dir') return this.invoke(['cd', name], io);
       if (name.includes('/')) {
         io.err(this.shErr(name, 'ENOENT'));
         return 127;

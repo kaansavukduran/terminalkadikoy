@@ -10,7 +10,7 @@ import { testHost } from './helpers';
 
 const vars = (s: string) => s.replace(/\{user\}/g, 'kaan');
 // steps that show an error on purpose
-const EXPECTED_ERR = /^(dri|rd cop|cd yok && echo girildi|dir yok\.txt( 2>nul)?|help|dir \/\?|help copy|find \/\?)$/;
+const EXPECTED_ERR = /^(dri|rd cop|cd yok && echo girildi|dir yok\.txt( 2>nul)?|help|dir \/\?|help copy|find \/\?|robocopy Documents yedek \/E)$/;
 
 describe('cmd lessons', () => {
   for (const m of CMD)

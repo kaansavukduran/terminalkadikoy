@@ -1116,6 +1116,56 @@ export const CURRICULUM: Module[] = [
 // They are added at the end of their modules, so the earlier lesson ids keep their places.
 const CRON_FILE = (c: CheckCtx) => c.sh.fs.lookup(`/var/spool/cron/crontabs/kaan`)?.content ?? c.sh.fs.lookup(`/var/at/tabs/kaan`)?.content ?? '';
 const EXTRA_LESSONS: Record<string, Module['lessons']> = {
+  m13: [
+    {
+      id: 'm13.l2',
+      title: t('Mac klasörleri ve Spotlight: /Applications, ~/Library, mdfind', 'Mac folders and Spotlight: /Applications, ~/Library, mdfind'),
+      steps: [
+        ty('ls /Applications', '`/Applications` uygulamaların klasörüdür. Her uygulama `.app` ile biten bir klasördür (paket).', '`/Applications` is the folder of the apps. Each app is a folder that ends in `.app` (a bundle).'),
+        ty('open -a Calculator', '`open -a` bir uygulamayı adıyla açar.', '`open -a` opens an app by its name.'),
+        ty('ls ~/Library', '`~/Library` senin uygulama ayarlarının ve önbelleklerinin klasörüdür. Finder onu gizler.', '`~/Library` is the folder of the settings and caches of your apps. Finder hides it.'),
+        ex('- `~/Library/Preferences`: uygulama ayarları\n- `~/Library/Application Support`: uygulama verileri\n- `~/Library/Caches`: önbellek; silinirse uygulama yeniden oluşturur\n\n**Dikkat:** Bu klasörde ne yaptığını bilmeden dosya silme. Adında boşluk olan klasörü tırnakla yaz: `cd ~/Library/"Application Support"`.', '- `~/Library/Preferences`: app settings\n- `~/Library/Application Support`: app data\n- `~/Library/Caches`: caches; an app makes them again if you delete them\n\n**Careful:** Do not delete files in this folder before you know what they are. Put a folder name with spaces in quotes: `cd ~/Library/"Application Support"`.'),
+        ex('**Spotlight** Mac\'in arama dizinidir (⌘ Boşluk). `mdfind` aynı dizinde terminalden arar. `find` gibi klasörleri gezmez, bu yüzden hızlıdır.\n- `mdfind sözcük`: adında veya içinde sözcük geçen dosyalar\n- `mdfind -name ad`: yalnız adında arar\n- `mdfind -onlyin klasör sözcük`: yalnız bir klasörde arar', '**Spotlight** is the search index of the Mac (⌘ Space). `mdfind` searches the same index from the terminal. It does not walk through folders like `find`, so it is fast.\n- `mdfind word`: files with the word in the name or in the content\n- `mdfind -name name`: searches only in names\n- `mdfind -onlyin folder word`: searches only in one folder'),
+        ty('mdfind -name notes', 'Adında `notes` geçen dosyaları ve uygulamaları bul.', 'Find the files and apps with `notes` in their name.'),
+        task('İçinde `bread` sözcüğü geçen dosyaları yalnız `~/Documents` klasöründe ara.', 'Search for the files that contain the word `bread`, only in the folder `~/Documents`.', (c) => /^mdfind /.test(line(c)) && /-onlyin/.test(line(c)) && /notes\.txt/.test(c.last?.out ?? '') && ok(c), [['Seçenek: `-onlyin KLASÖR`', 'The option: `-onlyin FOLDER`'], ['`mdfind -onlyin ~/Documents bread`', '`mdfind -onlyin ~/Documents bread`']], 'mdfind -onlyin ~/Documents bread'),
+        ex('**Simülatör notu:** `mdfind` burada simülatördeki dosyalarda arar. Gerçek Spotlight e-posta, kişi ve başka verileri de bulur. Bu komutların çıktısı Apple belgelerine dayanır.', '**Simulator note:** Here `mdfind` searches the files of the simulator. The real Spotlight also finds mail, contacts and other data. The output of these commands is based on the Apple documentation.'),
+        quiz(
+          '`mdfind` neden `find` komutundan hızlıdır?',
+          'Why is `mdfind` faster than `find`?',
+          [['Klasörleri gezmez; Spotlight dizininde arar', 'It does not walk through folders; it searches the Spotlight index'], ['Yalnız bir dosyaya bakar', 'It looks at only one file'], ['İnternette arar', 'It searches the internet']],
+          0,
+          '`find` her klasörü tek tek açar. `mdfind` hazır bir dizini sorgular.',
+          '`find` opens each folder one by one. `mdfind` queries a ready index.',
+        ),
+      ],
+    },
+    {
+      id: 'm13.l3',
+      title: t('Ayarlar ve uyku: defaults, caffeinate, setopt', 'Settings and sleep: defaults, caffeinate, setopt'),
+      steps: [
+        ex('`defaults` macOS uygulamalarının ayarlarını okur ve yazar. Her uygulamanın bir **alanı** (domain) vardır. Örnek: Dock için `com.apple.dock`, Finder için `com.apple.finder`.', '`defaults` reads and writes the settings of macOS apps. Each app has a **domain**. Examples: `com.apple.dock` for the Dock, `com.apple.finder` for Finder.'),
+        ty('defaults read com.apple.dock', 'Dock\'un ayarlarını listele.', 'List the settings of the Dock.'),
+        ty('defaults read com.apple.dock tilesize', 'Tek bir ayarın değerini oku.', 'Read the value of one setting.'),
+        task('Finder\'da gizli dosyaları gösteren `AppleShowAllFiles` ayarını `true` yap. Değer türü `-bool`.', 'Set the Finder setting `AppleShowAllFiles`, which shows hidden files, to `true`. The value type is `-bool`.', (c) => ran(c, /^defaults write com\.apple\.finder AppleShowAllFiles -bool (true|yes|1)$/i) && ok(c), [['`defaults write ALAN ANAHTAR -bool DEĞER`', '`defaults write DOMAIN KEY -bool VALUE`'], ['`defaults write com.apple.finder AppleShowAllFiles -bool true`', '`defaults write com.apple.finder AppleShowAllFiles -bool true`']], 'defaults write com.apple.finder AppleShowAllFiles -bool true'),
+        ty('defaults read com.apple.finder AppleShowAllFiles', 'Değeri oku. `1` doğru (true) demektir.', 'Read the value. `1` means true.'),
+        ex('Ayar dosyaya yazıldı ama Finder onu yeniden açılınca okur: `killall Finder`. Bir ayarı silip varsayılana dönmek için: `defaults delete com.apple.finder AppleShowAllFiles`.\n\n**Dikkat:** İnternetten kopyaladığın `defaults write` komutlarını önce anla; bazıları sistem davranışını değiştirir.', 'The setting is saved, but Finder reads it when it opens again: `killall Finder`. To delete a setting and go back to the default: `defaults delete com.apple.finder AppleShowAllFiles`.\n\n**Careful:** Understand `defaults write` commands from the internet before you run them; some change how the system works.'),
+        ex('`caffeinate` Mac\'in uyumasını engeller. Uzun bir indirme veya derleme sırasında kullanılır:\n- `caffeinate`: Ctrl+C\'ye kadar uyanık tutar\n- `caffeinate -t 3600`: 3600 saniye\n- `caffeinate -i KOMUT`: komut bitene kadar', '`caffeinate` keeps the Mac from going to sleep. Use it during a long download or build:\n- `caffeinate`: until Ctrl+C\n- `caffeinate -t 3600`: for 3600 seconds\n- `caffeinate -i COMMAND`: until the command ends'),
+        ty('caffeinate -t 2', '2 saniye bekler, sonra istem geri gelir.', 'It waits 2 seconds, then the prompt comes back.'),
+        ty('caffeinate -i echo derleme bitti', 'Komut çalışırken Mac uyumaz.', 'While the command runs, the Mac does not sleep.'),
+        ex('`setopt` zsh\'in seçeneklerini açar, `unsetopt` kapatır. Seçeneksiz `setopt` açık olanları listeler. Örnek: `setopt autocd` ile yalnız bir klasör adı yazınca o klasöre geçersin.', '`setopt` turns zsh options on, `unsetopt` turns them off. `setopt` alone lists the options that are on. Example: with `setopt autocd`, typing only a folder name goes into that folder.'),
+        ty('setopt', 'Açık seçeneklere bak.', 'Look at the options that are on.'),
+        task('`autocd` seçeneğini aç, sonra yalnız `Documents` yazarak o klasöre geç.', 'Turn on the option `autocd`, then go into `Documents` by typing only `Documents`.', (c) => /\/Documents$/.test(c.cwd) && /^Documents\/?$/.test(line(c)), [['`setopt autocd`', '`setopt autocd`'], ['Sonra yalnız `Documents` yaz.', 'Then type only `Documents`.']], 'setopt autocd\nDocuments'),
+        quiz(
+          '`defaults write` ile değiştirdiğin Finder ayarı ne zaman görünür?',
+          'When does a Finder setting changed with `defaults write` show?',
+          [['Finder yeniden açılınca (`killall Finder`)', 'When Finder opens again (`killall Finder`)'], ['Hiçbir zaman', 'Never'], ['Mac kapatılınca', 'When the Mac shuts down']],
+          0,
+          'Uygulamalar ayarlarını açılırken okur.',
+          'Apps read their settings when they open.',
+        ),
+      ],
+    },
+  ],
   m5: [
     {
       id: 'm5.l2',

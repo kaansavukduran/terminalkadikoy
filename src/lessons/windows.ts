@@ -864,3 +864,120 @@ WINDOWS.find((m) => m.id === 'w7')!.lessons.push(
     },
   }),
 );
+
+// ================================================================ v1.45b: planned commands that had no lesson
+// Added at the end of their modules, so the earlier lesson ids keep their places.
+const outOf = (c: CheckCtx) => (c.last?.out ?? '').replace(/\x1b\[[0-9;]*m/g, '');
+const EXTRA_WIN: Record<string, Module['lessons']> = {
+  w6: [
+    {
+      id: 'w6.l3',
+      title: t('Her öğe için: ForEach-Object, @() ve foreach', 'For each item: ForEach-Object, @() and foreach'),
+      steps: [
+        ex('`ForEach-Object` boru hattındaki **her nesne** için bir betik bloğu `{ }` çalıştırır. Blok içinde `$_` o anki nesnedir. Kısa adı `%` ve `foreach`.', '`ForEach-Object` runs a script block `{ }` for **each object** in the pipeline. In the block, `$_` is the current object. Its short names are `%` and `foreach`.'),
+        ty('1..5 | ForEach-Object { $_ * 10 }', '`1..5` 1\'den 5\'e sayı üretir. Her sayı 10 ile çarpılır.', '`1..5` makes the numbers 1 to 5. Each number is multiplied by 10.', ['1..5 | % { $_ * 10 }', '1..5 | foreach { $_ * 10 }']),
+        ty('Get-ChildItem Documents | ForEach-Object Name', 'Blok yerine bir özellik adı da yazabilirsin. Her nesnenin yalnız `Name` değeri gelir.', 'You can also write a property name in place of a block. Only the `Name` of each object comes out.', ['ls Documents | % Name', 'dir Documents | % Name', 'gci Documents | % Name']),
+        ex('`@( )` bir **dizi** (array) yapar: sıralı bir öğe listesi. `$dizi.Count` öğe sayısını, `$dizi[0]` ilk öğeyi verir.', '`@( )` makes an **array**: an ordered list of items. `$array.Count` gives the number of items, `$array[0]` the first item.'),
+        ty('$sehirler = @("Ankara", "Bursa", "Van")', 'Bir dizi oluştur ve değişkene koy.', 'Create an array and put it into a variable.'),
+        ty('$sehirler.Count', 'Dizide kaç öğe var?', 'How many items are in the array?'),
+        ty('foreach ($s in $sehirler) { "Şehir: $s" }', '`foreach (...)` bir **anahtar kelimedir**: boru hattı olmadan bir diziyi döner. Her turda `$s` bir öğeyi tutar.', '`foreach (...)` is a **keyword**: it loops over an array without a pipeline. On each turn, `$s` holds one item.', ['foreach ($s in $sehirler) { "City: $s" }']),
+        task('`$sehirler` dizisindeki her şehrin adını **büyük harfle** yaz. `ForEach-Object` ve `.ToUpper()` kullan.', 'Print the name of each city in `$sehirler` in **capital letters**. Use `ForEach-Object` and `.ToUpper()`.', (c) => ok(c) && /ForEach-Object|%|foreach/i.test(line(c)) && outOf(c).trim().split(/\r?\n/).join(',') === 'ANKARA,BURSA,VAN', [['`$sehirler | ForEach-Object { ... }`', '`$sehirler | ForEach-Object { ... }`'], ['`$sehirler | ForEach-Object { $_.ToUpper() }`', '`$sehirler | ForEach-Object { $_.ToUpper() }`']], '$sehirler | ForEach-Object { $_.ToUpper() }'),
+        quiz(
+          '`ForEach-Object { }` bloğu içinde `$_` neyi tutar?',
+          'In a `ForEach-Object { }` block, what does `$_` hold?',
+          [['Boru hattından gelen o anki nesneyi', 'The current object from the pipeline'], ['Son komutun çıkış kodunu', 'The exit code of the last command'], ['Bütün diziyi', 'The whole array']],
+          0,
+          '`$_` her turda bir sonraki nesne olur. `foreach ($s in $dizi)` döngüsünde bu ad `$s` olur.',
+          '`$_` becomes the next object on each turn. In `foreach ($s in $array)` the name is `$s`.',
+        ),
+      ],
+    },
+    {
+      id: 'w6.l4',
+      title: t('Windows hizmetleri: Get-Service', 'Windows services: Get-Service'),
+      steps: [
+        ex('**Hizmet** (service) arka planda, pencere olmadan çalışan bir programdır. Örnek: yazdırma kuyruğu, Windows Update. `Get-Service` hizmetleri ve durumlarını listeler.\n\n**Simülatör notu:** Liste gerçek bir Windows makinesinden alındı. Senin bilgisayarında hizmetler ve durumları farklı olabilir.', 'A **service** is a program that runs in the background, with no window. Examples: the print spooler, Windows Update. `Get-Service` lists the services and their status.\n\n**Simulator note:** The list comes from a real Windows machine. On your computer, the services and their status can be different.'),
+        ty('Get-Service Spooler', '`Spooler` yazdırma hizmetidir. `Status` sütunu çalışıp çalışmadığını söyler.', '`Spooler` is the print service. The `Status` column tells if it runs.', ['gsv Spooler']),
+        ty('Get-Service -DisplayName *Update*', '`-DisplayName` uzun, okunur adla arar. `*` joker karakterdir.', '`-DisplayName` searches by the long, readable name. `*` is a wildcard.', ['gsv -DisplayName *Update*']),
+        task('Yalnız **çalışan** (`Running`) hizmetleri göster. `Where-Object` kullan.', 'Show only the **running** (`Running`) services. Use `Where-Object`.', (c) => ok(c) && /Get-Service|gsv/i.test(line(c)) && /Status/i.test(line(c)) && /Running/i.test(line(c)) && /Running/.test(outOf(c)) && !/\bStopped\b/.test(outOf(c)), [['Özellik: `Status`, değer: `Running`', 'Property: `Status`, value: `Running`'], ['`Get-Service | Where-Object Status -eq Running`', '`Get-Service | Where-Object Status -eq Running`']], 'Get-Service | Where-Object Status -eq Running'),
+        ty('Stop-Service Spooler', 'Hizmeti durdurmayı dene.', 'Try to stop the service.', ['spsv Spooler']),
+        ex('Hata: hizmeti açma izni yok. Hizmetleri başlatmak ve durdurmak **yönetici** izni ister. Windows Terminal\'i sağ tıklayıp **Yönetici olarak çalıştır** ile açman gerekir. Çalışan bir hizmeti ne yaptığını bilmeden durdurma.', 'Error: no permission to open the service. Starting and stopping services needs **administrator** rights. You must open Windows Terminal with a right-click and **Run as administrator**. Do not stop a running service before you know what it does.'),
+        quiz(
+          '`Stop-Service Spooler` neden hata verir?',
+          'Why does `Stop-Service Spooler` give an error?',
+          [['Hizmetleri durdurmak yönetici izni ister', 'Stopping services needs administrator rights'], ['`Spooler` adında hizmet yoktur', 'There is no service named `Spooler`'], ['Hizmetler durdurulamaz', 'Services cannot be stopped']],
+          0,
+          'Yönetici olarak açılmış bir terminalde `Stop-Service` ve `Start-Service` çalışır.',
+          'In a terminal opened as administrator, `Stop-Service` and `Start-Service` work.',
+        ),
+      ],
+    },
+  ],
+  w8: [
+    {
+      id: 'w8.l3',
+      title: t('Veri: @{}, ConvertTo-Json ve CSV', 'Data: @{}, ConvertTo-Json and CSV'),
+      steps: [
+        ex('`@{ }` bir **karma tablo** (hashtable) yapar: `anahtar = değer` çiftleri. `[PSCustomObject]@{ }` aynı çiftlerden bir **nesne** yapar; nesnenin özellikleri sırasını korur.', '`@{ }` makes a **hashtable**: `key = value` pairs. `[PSCustomObject]@{ }` makes an **object** from the same pairs; the properties keep their order.'),
+        ty('$kisi = @{ Ad = "Ayşe"; Sehir = "İzmir" }', 'Bir karma tablo oluştur. Çiftleri `;` ayırır.', 'Create a hashtable. `;` separates the pairs.'),
+        ty('$kisi.Sehir', 'Bir değeri anahtarıyla al.', 'Get a value by its key.'),
+        ty('[PSCustomObject]@{ Ad = "Ayşe"; Yas = 31 } | ConvertTo-Json', '`ConvertTo-Json` nesneyi **JSON** metnine çevirir. Programlar veri alışverişinde JSON kullanır.', '`ConvertTo-Json` turns the object into **JSON** text. Programs use JSON to exchange data.'),
+        ty('$liste = @([PSCustomObject]@{ Ad = "Ayşe"; Yas = 31 }, [PSCustomObject]@{ Ad = "Can"; Yas = 25 })', 'İki nesneli bir dizi oluştur.', 'Create an array of two objects.'),
+        ty('$liste | Export-Csv kisiler.csv', '`Export-Csv` nesneleri **CSV** dosyasına yazar. Her özellik bir sütun olur. Excel bu dosyayı açar.', '`Export-Csv` writes the objects into a **CSV** file. Each property becomes a column. Excel opens this file.'),
+        ty('Get-Content kisiler.csv', 'Dosyaya bak.{{ Windows PowerShell 5.1 ilk satıra `#TYPE` bilgisi de yazar.|}}', 'Look at the file.{{ Windows PowerShell 5.1 also writes a `#TYPE` line first.|}}'),
+        task('`kisiler.csv` dosyasını `Import-Csv` ile oku ve yalnız yaşı 30\'dan büyük kişileri göster.', 'Read `kisiler.csv` with `Import-Csv` and show only the people older than 30.', (c) => ok(c) && /Import-Csv|ipcsv/i.test(line(c)) && /Ayşe/.test(outOf(c)) && !/Can/.test(outOf(c)), [['`Import-Csv kisiler.csv | Where-Object ...`', '`Import-Csv kisiler.csv | Where-Object ...`'], ['`Import-Csv kisiler.csv | Where-Object Yas -gt 30`', '`Import-Csv kisiler.csv | Where-Object Yas -gt 30`']], 'Import-Csv kisiler.csv | Where-Object Yas -gt 30'),
+        quiz(
+          '`Export-Csv` nesnenin özelliklerini nasıl yazar?',
+          'How does `Export-Csv` write the properties of an object?',
+          [['Her özellik bir sütun, her nesne bir satır olur', 'Each property is a column, each object is a row'], ['Hepsini tek satıra yazar', 'It writes everything on one line'], ['Yalnız ilk özelliği yazar', 'It writes only the first property']],
+          0,
+          '`Import-Csv` dosyayı geri okur ve her satırdan bir nesne yapar.',
+          '`Import-Csv` reads the file back and makes an object from each row.',
+        ),
+      ],
+    },
+  ],
+  w9: [
+    {
+      id: 'w9.l2',
+      title: t('Kendi komutun: function', 'Your own command: function'),
+      steps: [
+        ex('`function` bir **işlev** tanımlar: bir ad verdiğin komut grubu. Sonra bu adı bir komut gibi yazarsın.\n\n`function Ad { komutlar }`', '`function` defines a **function**: a group of commands with a name. Then you type this name like a command.\n\n`function Name { commands }`'),
+        ty('function Selam { "Merhaba!" }', 'Bir işlev tanımla. Ekranda bir şey çıkmaz.', 'Define a function. Nothing appears on the screen.'),
+        ty('Selam', 'İşlevi çalıştır.', 'Run the function.'),
+        ty('function Selam2($ad) { "Merhaba, $ad!" }', '`($ad)` bir **parametredir**: işleve verdiğin değer.', '`($ad)` is a **parameter**: the value you give to the function.'),
+        ty('Selam2 Kaan', 'Değeri işlev adından sonra yaz.', 'Write the value after the function name.'),
+        task('İki sayıyı toplayan `Topla` adında bir işlev tanımla ve `Topla 4 5` ile çalıştır. Sonuç `9` olmalı.', 'Define a function named `Topla` that adds two numbers, and run it with `Topla 4 5`. The result must be `9`.', (c) => ok(c) && /^Topla 4 5$/i.test(line(c)) && outOf(c).trim() === '9', [['`function Topla($a, $b) { ... }`', '`function Topla($a, $b) { ... }`'], ['`function Topla($a, $b) { $a + $b }` ve sonra `Topla 4 5`', '`function Topla($a, $b) { $a + $b }` then `Topla 4 5`']], 'function Topla($a, $b) { $a + $b }\nTopla 4 5'),
+        ex('İşlevler terminal kapanınca silinir. Kalıcı yapmak için onları **profil** dosyana yaz: `notepad $PROFILE`.', 'Functions are lost when the terminal closes. To keep them, write them into your **profile** file: `notepad $PROFILE`.'),
+        quiz(
+          '`Topla 4 5` yazarken iki değer nasıl ayrılır?',
+          'In `Topla 4 5`, how are the two values separated?',
+          [['Boşlukla', 'With a space'], ['Virgülle: `Topla 4, 5`', 'With a comma: `Topla 4, 5`'], ['Parantezle: `Topla(4, 5)`', 'With brackets: `Topla(4, 5)`']],
+          0,
+          'PowerShell komutlara ve işlevlere değerleri boşlukla verir. `4, 5` tek bir dizi olur.',
+          'PowerShell gives values to commands and functions with spaces. `4, 5` becomes one array.',
+        ),
+      ],
+    },
+  ],
+  w10: [
+    {
+      id: 'w10.l3',
+      title: t('Program kurmak: winget', 'Installing programs: winget'),
+      steps: [
+        ex('**winget** Windows\'un paket yöneticisidir (Windows Paket Yöneticisi). Windows 10 ve 11\'de "Uygulama Yükleyicisi" ile gelir. Linux\'taki `apt` gibi çalışır:\n- `winget search firefox`: paket arar\n- `winget install Mozilla.Firefox`: kurar\n- `winget upgrade --all`: kurulu programları günceller\n- `winget list`: kurulu programları listeler\n\n**Simülatör notu:** `winget` internete bağlanır. Simülatörde çalışmaz; komut bir not yazar.', '**winget** is the package manager of Windows (Windows Package Manager). It comes with "App Installer" on Windows 10 and 11. It works like `apt` on Linux:\n- `winget search firefox`: searches for a package\n- `winget install Mozilla.Firefox`: installs it\n- `winget upgrade --all`: updates the installed programs\n- `winget list`: lists the installed programs\n\n**Simulator note:** `winget` connects to the internet. It does not work in the simulator; the command prints a note.'),
+        ty('winget search firefox', 'Komutu dene ve notu oku.', 'Try the command and read the note.'),
+        ex('Gerçek bilgisayarda `winget install` önce paketin lisansını gösterir. Kurulum yönetici izni isteyebilir; Windows bir onay penceresi açar. Paketleri yalnız güvendiğin kaynaklardan kur.', 'On a real computer, `winget install` first shows the license of the package. The install can need administrator rights; Windows opens a confirmation window. Install packages only from sources you trust.'),
+        quiz(
+          'Kurulu bütün programları güncellemek için hangi komutu kullanırsın?',
+          'Which command updates all installed programs?',
+          [['`winget upgrade --all`', '`winget upgrade --all`'], ['`winget search --all`', '`winget search --all`'], ['`Get-Service --all`', '`Get-Service --all`']],
+          0,
+          '`winget upgrade` güncellenebilir programları listeler. `--all` hepsini günceller.',
+          '`winget upgrade` lists the programs that can be updated. `--all` updates all of them.',
+        ),
+      ],
+    },
+  ],
+};
+for (const m of WINDOWS) m.lessons.push(...(EXTRA_WIN[m.id] ?? []));
